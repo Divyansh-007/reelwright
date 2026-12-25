@@ -1,8 +1,21 @@
-# Reelwright
+<div align="center">
 
-**Write a short script. Get a finished Instagram Reel, with animation, a Hinglish voice, captions and a cover.**
+<img src="docs/banner.png" width="860" alt="Reelwright. Five cartoon characters, each in front of one of the five styles: chalk, code, big, cartoon and notebook.">
 
-<img src="docs/demo.gif" width="260" alt="A cartoon customer pays at a samosa stall. The shopkeeper's phone is off, and the money lands in a bank in the sky.">
+<h3>Write a short script. Get a finished Instagram Reel.</h3>
+
+Animation, a Hinglish voice, captions and a cover.<br>
+Free, open source, and it runs on your own computer.
+
+<a href="LICENSE"><img src="docs/badges/license.svg" alt="License: MIT"></a>
+<img src="docs/badges/price.svg" alt="Price: free">
+<img src="docs/badges/api-key.svg" alt="API key: not needed">
+<a href="#voices"><img src="docs/badges/voice.svg" alt="Voice: Hinglish"></a>
+<a href="#use-it-with-claude-code"><img src="docs/badges/claude-code.svg" alt="Works with Claude Code"></a>
+
+<b><a href="#quick-start">Quick start</a> · <a href="#styles">Styles</a> · <a href="#your-first-reel">Your first reel</a> · <a href="#contributing">Contributing</a></b>
+
+</div>
 
 Reelwright is for people who explain things: developers, teachers and anyone who makes short videos in Hinglish. You write what the characters say and what appears on screen in one text file. Reelwright speaks the lines, times the animation to the voice and makes a 1080x1920 video that is ready to post.
 
@@ -43,7 +56,7 @@ The finished video and its cover appear in `out/`. If the reel has a caption, th
 | File | Shows |
 | --- | --- |
 | `examples/stale-cache.json` | A full explainer: why an app shows an old price. Works in every style |
-| `examples/lost-phone.json` | The acted story in the picture above |
+| `examples/lost-phone.json` | An acted story: a customer pays a shopkeeper whose phone is off |
 | `examples/skits.json` | The two other acted stories: a plane and a phone call |
 | `examples/put-or-patch.json` | A side-by-side comparison in the notebook style |
 
