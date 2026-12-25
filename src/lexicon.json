@@ -2,5 +2,6 @@
   "_help": "How to say English words that the voice gets wrong. Left: the word in your script. Right: a spelling the voice reads correctly, or one spelling per voice number with a default.",
   "retry": {"default": "री-ट्राई", "2": "री ट्राय", "8": "री ट्राई"},
   "idempotency": "आईडम-पोटेन्सी",
-  "app": "ऐप"
+  "app": "ऐप",
+  "TOTP": "टी-ओ-टी-पी"
 }

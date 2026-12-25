@@ -1,0 +1,51 @@
+{
+ "handle": "",
+ "cover": 70,
+ "style": "notebook",
+ "headline": "PUT ya PATCH?",
+ "caption": "",
+ "scenes": [
+  {
+   "type": "compare",
+   "left": "PUT",
+   "right": "PATCH",
+   "rows": [
+    {
+     "at": "v0",
+     "label": "Kya bhejte ho",
+     "left": "poora data",
+     "right": "sirf badlav",
+     "rightTone": "good"
+    },
+    {
+     "at": "v1",
+     "label": "Jo nahi bheja",
+     "left": "hat sakta hai",
+     "leftTone": "bad",
+     "right": "waisa hi rahega",
+     "rightTone": "good"
+    }
+   ],
+   "voice": [
+    {
+     "who": "senior",
+     "say": "PUT में पूरा data भेजो, PATCH में सिर्फ बदलाव।",
+     "show": "PUT mein poora data bhejo, PATCH mein sirf badlav."
+    },
+    {
+     "who": "junior",
+     "say": "और जो नहीं भेजा?",
+     "show": "Aur jo nahi bheja?",
+     "pause": 6
+    },
+    {
+     "who": "senior",
+     "say": "PUT उसे हटा सकता है, PATCH नहीं छूता।",
+     "show": "PUT use hata sakta hai, PATCH nahi chhuta.",
+     "pause": 6
+    }
+   ],
+   "hold": 24
+  }
+ ]
+}

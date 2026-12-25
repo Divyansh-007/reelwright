@@ -122,6 +122,21 @@ export const places = {
   room: (f) => `<rect width="1080" height="1920" fill="url(#room)"/>${p('M560 740 H980 V1080 H560Z', '#241757', 12)}${stars(f, 760, 200, 14).replace(/cx="(-?\d+)"/g, (_, x) => `cx="${580 + (abs(x) * 7) % 380}"`)}${plain('M566 1074 V960 H640 V910 H720 V980 H800 V930 H880 V990 H974 V1074Z', '#120c30')}${line('M770 746 V1074 M566 900 H974', '#e9dcc4', 12)}${p('M110 780 H330 V1010 H110Z', '#f3ead9')}${line('M150 850 h140 M150 900 h100 M150 950 h120', '#8c2f5e', 12)}<rect y="1500" width="1080" height="420" fill="#4a2b3d"/><path d="M0 1500 H1080" stroke="${O}" stroke-width="9"/>`,
 };
 
+// Two seats in a plane. The clouds slide past outside. The laptop is on the plane's Wi-Fi, because a login needs a network; only the phone is offline.
+export const cabin = {
+  behind: (f) => `<rect width="1080" height="1920" fill="#dfe6f2"/>${p('M-20 -20 H1100 V250 Q540 330 -20 250Z', '#b9c6dc')}${line('M-20 300 Q540 380 1100 300', '#f7faff', 14)}${[200, 700].map((x, i) => `<clipPath id="pane${i}"><rect x="${x}" y="600" width="190" height="260" rx="86"/></clipPath><g clip-path="url(#pane${i})"><rect x="${x}" y="600" width="190" height="260" fill="#6cb8f2"/>${[0, 1, 2].map((k) => at(x + 420 - (f * 2.2 + k * 230 + i * 90) % 690, 700 + k * 60, '<path d="M-90 26 q-20 -34 16 -40 q12 -34 50 -22 q32 -30 64 4 q44 -6 44 28 q24 20 0 30Z" fill="#fff"/>')).join('')}</g><rect x="${x}" y="600" width="190" height="260" rx="86" fill="none" stroke="#1c120d" stroke-width="20"/><rect x="${x}" y="600" width="190" height="260" rx="86" fill="none" stroke="#fff" stroke-width="8"/>`).join('')}
+    ${[290, 790].map((x) => p(`M${x - 190} 1960 V1010 Q${x - 190} 860 ${x - 60} 850 H${x + 60} Q${x + 190} 860 ${x + 190} 1010 V1960Z`, '#2f5fb3') + p(`M${x - 130} 1000 Q${x - 130} 880 ${x - 40} 880 H${x + 40} Q${x + 130} 880 ${x + 130} 1000Z`, '#f3f6fb')).join('')}`,
+  front: (f, ok) => `${p('M-20 1500 H1100 V1570 H-20Z', '#c9d3e4')}${p('M-20 1570 H1100 V1960 H-20Z', '#24488a')}${line('M540 1575 V1960', O, 9)}${at(330, 1500, `${p('M-170 0 L-150 -200 H150 L170 0Z', '#8d99b0')}${p('M-200 0 H200 V22 H-200Z', '#6f7b93')}${words('Wi-Fi ON', {x: 0, y: -62, w: 230, h: 60, max: 54, color: ok ? '#5fe0a0' : '#fff', stroke: 9})}${[22, 44].map((r) => line(`M${-r} ${-112 - r * .4} Q0 ${-112 - r * 1.25} ${r} ${-112 - r * .4}`, '#fff', 9)).join('')}<circle cx="0" cy="-110" r="8" fill="#fff"/>`)}`,
+};
+// An enlarged phone that shows a login code, with airplane mode on and the seconds running down.
+export const codePhone = (f, code, app) => {
+  const left = 1 - (f % 300) / 300, a = left * 2 * Math.PI;
+  return `<rect x="-215" y="-255" width="430" height="510" rx="52" fill="#23262e" stroke="${O}" stroke-width="12"/><rect x="-185" y="-225" width="370" height="450" rx="30" fill="#f4f7ff"/>
+    ${p('M-168 -176 l14 -5 14 -26 q6 -10 10 0 l-4 28 22 4 7 -9 h9 l-5 15 5 15 h-9 l-7 -9 -22 4 4 28 q-4 10 -10 0 l-14 -26 -14 -5z', '#ff8a1f', 5)}${words('Airplane mode', {x: 32, y: -172, w: 260, h: 50, max: 42, color: '#c25a00', stroke: 0})}
+    ${words(app, {x: 0, y: -88, w: 320, h: 50, max: 42, color: '#64719a', stroke: 0})}${words(code, {x: 0, y: 10, w: 330, h: 110, max: 96, color: '#1d2a4d', stroke: 0})}
+    <circle cx="0" cy="138" r="46" fill="none" stroke="#d5e1f7" stroke-width="18"/><path d="M0 92 A46 46 0 ${a > Math.PI ? 1 : 0} 1 ${46 * sin(a)} ${138 - 46 * cos(a)}" fill="none" stroke="#2563eb" stroke-width="18"/>`;
+};
+
 const glass = (x, y) => p(`M${x - 26} ${y - 70} h52 l-8 70 h-36Z`, '#c7772e', 7) + plain(`M${x - 24} ${y - 68} h48 l-1 12 h-46Z`, '#f0c48a') + plain(`M${x - 16} ${y - 50} h8 l3 40 h-6Z`, '#fff', 'opacity=".45"');
 export const stall = {
   behind: () => `${p('M470 640 H1200 V1560 H470Z', '#5a2f22')}${plain('M479 640 H1200 V1300 H479Z', 'url(#wall)')}<path d="M470 780 H1200" stroke="${O}" stroke-width="16"/>${[560, 650, 960, 1050].map((x, i) => p(`M${x - 34} 772 v-74 q0 -16 14 -16 h40 q14 0 14 16 v74Z`, ['#d9572c', '#e8b13a', '#4f9c78', '#d9572c'][i], 7) + plain(`M${x - 24} 728 h48 v24 h-48Z`, '#fff3da')).join('')}`,

@@ -1,9 +1,9 @@
 // Catches mistakes before a render: missing parts, text too long for its box, items that appear too late.
 import {FPS, totalFrames} from './timing.mjs';
 
-const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['paidAt', 'amount', 'voice']};
+const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows']};
 export const soundNames = ['coin', 'ding', 'pop', 'whoosh', 'wrong'];
-export const styleNames = ['chalk', 'code', 'big', 'cartoon'];
+export const styleNames = ['chalk', 'code', 'big', 'cartoon', 'notebook'];
 const people = ['senior', 'junior', 'interviewer', 'vendor'];
 
 // Problems in the script file itself, before any voice is made.
@@ -25,13 +25,23 @@ export const checkScript = (reel) => {
     if (s.type === 'skit') {
       if ((s.style ?? reel.style) !== 'cartoon') errors.push(`${w}: a skit only exists in the cartoon style`);
       if (!s.voice.length) errors.push(`${w}: a skit needs voice lines`);
-      max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show, 44));
+      const parts = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt']}, wants = parts[s.set ?? 'stall'];
+      if (!wants) errors.push(`${w}: set "${s.set}" does not exist, use ${Object.keys(parts).join(', ')}`);
+      else for (const k of wants) if (s[k] === undefined) errors.push(`${w}: missing ${k}`);
+      max(s.code, 10); max(s.app, 16); max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show, 44));
     }
+    if (s.type === 'compare') {
+      if ((s.style ?? reel.style) !== 'notebook') errors.push(`${w}: compare only exists in the notebook style`);
+      if (!s.rows.length || s.rows.length > 4) errors.push(`${w}: use 1 to 4 rows`);
+      max(s.left, 14); max(s.right, 14); s.rows.forEach((r) => { max(r.label, 18); max(r.left, 24); max(r.right, 24); });
+    }
+    max(s.headline ?? reel.headline, 48);
     if (s.type === 'hook') { max(s.line1, 24); max(s.line2, 19); if (s.alerts.length > 2) errors.push(`${w}: at most 2 alerts`); s.alerts.forEach((a) => { max(a.big, 10); max(a.small, 20); }); }
     if (s.type === 'talk') { max(s.question, 60); max(s.answer, 34); max(s.stamp.big, 11); max(s.stamp.small, 28); }
     if (s.type === 'flow') {
       if (s.nodes.length < 2 || s.nodes.length > 3) errors.push(`${w}: use 2 or 3 nodes`);
-      if (!s.messages.length || s.messages.length > 7) errors.push(`${w}: use 1 to 7 messages`);
+      const most = (s.style ?? reel.style) === 'notebook' ? 12 : 7;
+      if (!s.messages.length || s.messages.length > most) errors.push(`${w}: use 1 to ${most} messages`);
       s.nodes.forEach((n) => max(n, 8)); s.notes.forEach((n) => max(n.text, 42)); (s.counter ?? []).forEach((n) => max(n.text, 24));
       s.messages.forEach((m) => { max(m.text, 15); if (!s.nodes[m.from] || !s.nodes[m.to]) errors.push(`${w}: "${m.text}" points at a node that does not exist`); });
     }
@@ -46,6 +56,8 @@ export const checkTiming = (reel) => {
   reel.scenes.forEach((s, i) => {
     const late = (at, what) => { if (at > s.frames - 25) errors.push(`scene ${i + 1} (${s.type}): "${what}" appears too close to the end`); };
     if (s.type === 'hook') s.alerts.forEach((a) => late(a.at, a.big));
+    if (s.type === 'compare') s.rows.forEach((r) => late(r.at, r.label));
+    if (s.type === 'skit' && s.loginAt) late(s.loginAt, 'Login OK');
     if (s.type === 'skit' && s.bankAt) late(s.bankAt + 48, `+ ${s.amount}`);
     (s.sfx ?? []).forEach((x) => { if (x.at < 0 || x.at >= s.frames) errors.push(`scene ${i + 1} (${s.type}): sound "${x.sound}" is outside the scene`); });
     if (s.type === 'talk') late(s.stamp.at, s.stamp.big);

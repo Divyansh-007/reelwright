@@ -1,8 +1,8 @@
 # Reelwright
 
-Turns one script file into a finished 1080x1920 reel, with a Hinglish voice and a cover image. Pick from four looks. It uses only free tools, runs on your own computer and needs no account or API key.
+Turns one script file into a finished 1080x1920 reel, with a Hinglish voice and a cover image. Pick from five looks. It uses only free tools, runs on your own computer and needs no account or API key.
 
-Version 0.3. Made for macOS on Apple Silicon and tested on Linux so far. Windows is not supported yet.
+Version 0.4. Made for macOS on Apple Silicon and tested on Linux so far. Windows is not supported yet.
 
 ## Set up, once
 
@@ -38,14 +38,19 @@ To make your own, copy the example into a folder named `reels/`, change the text
 | `code` | Dark code editor, with review comments and a debugger |
 | `big` | Poster type that fills the screen, on bright colours |
 | `cartoon` | Drawn people and places. They talk, react and send each other money and letters |
+| `notebook` | Exercise book page. The headline stays on top, a diagram fills in step by step, and two people talk below with captions |
 
 Put `"style": "code"` at the top of a reel, or inside one scene to mix looks. The same script works in every style, so you can compare them:
 
     npm run reel -- render examples/stale-cache.json --style big
 
-The cartoon style also has a `skit` scene, a short acted story at a stall. Try it:
+The cartoon style also has a `skit` scene, a short acted story, set at a stall or in a plane. Try it:
 
     npm run reel -- render examples/lost-phone.json
+
+The notebook style also has a `compare` scene, for two things side by side:
+
+    npm run reel -- render examples/put-or-patch.json
 
 Any scene can play sound effects: `"sfx": [{"at": "v1", "sound": "ding"}]`.
 

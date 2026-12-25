@@ -55,6 +55,19 @@ test('the skit draws in the cartoon style and is refused elsewhere', () => {
   for (let f = 0; f < totalFrames(reel); f++) assert.doesNotMatch(drawFrame(reel, f), /NaN|undefined|Infinity/, `frame ${f}`);
   assert.match(checkScript({...skit, style: 'big'}).join(), /cartoon style/);
 });
+test('the plane skit and the comparison draw, and mistakes in them are named', () => {
+  const pair = JSON.parse(fs.readFileSync(new URL('../examples/put-or-patch.json', import.meta.url), 'utf8'));
+  pair.scenes.unshift({type: 'skit', set: 'plane', style: 'cartoon', code: '123 456', codeAt: 10, loginAt: 'v1', voice: [{who: 'senior', say: 'a', show: 'a'}, {who: 'junior', say: 'b', show: 'b'}]});
+  assert.deepEqual(checkScript(pair), []);
+  const reel = applyTiming(pair, pair.scenes.flatMap((s) => s.voice).map(() => ({file: 'x.wav', sec: 1.4})));
+  assert.deepEqual(checkTiming(reel), []);
+  for (let f = 0; f < totalFrames(reel); f++) assert.doesNotMatch(drawFrame(reel, f), /NaN|undefined|Infinity/, `frame ${f}`);
+  delete pair.scenes[0].code;
+  pair.scenes[1].style = 'big';
+  assert.match(checkScript(pair).join(), /missing code.*notebook style/);
+  delete pair.scenes[1].rows;
+  assert.match(checkScript(pair).join(), /missing rows/);
+});
 test('an unknown sound is refused', () => {
   const bad = structuredClone(source);
   bad.scenes[0].sfx = [{at: 0, sound: 'boom'}];

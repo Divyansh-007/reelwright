@@ -8,15 +8,18 @@ One reel is one JSON file. Write JSON first. Change `src/` only when a reel need
 - `flow`: 2 or 3 nodes, up to 7 messages {at, from, to, text, tone, lost}, notes {at, text, tone}, counter {at, text, tone}. The same `from` and `to` draws a box on that node. `lost: true` draws a broken arrow.
 - `punch`: lead, term, lines, linesAt, cta, ctaAt.
 - `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Each voice line can have `show`, its caption, and `tone`. Leave out phoneOffAt, shockAt or bankAt to skip that part.
+- `skit` with `"set": "plane"`: someone logs in with airplane mode on. code, codeAt, loginAt, app. The default set is `stall`.
+- `compare`, notebook only: left, right, up to 4 rows {at, label, left, right, leftTone, rightTone}.
 - tone: plain, warn, bad, good.
 - Any scene can have `sfx`: a list of {at, sound, volume?}. Sounds: coin, ding, pop, whoosh, wrong.
 
 A shape that works: hook > talk > flow showing the failure > flow showing the fix > punch. Keep it 20 to 35 seconds, with one idea and one ask.
 
 ## Styles
-- `"style"`: chalk (default), code, big or cartoon. Set it on the reel, or on a scene to mix. `--style` tries a whole reel in one look.
+- `"style"`: chalk (default), code, big, cartoon or notebook. Set it on the reel, or on a scene to mix. `--style` tries a whole reel in one look.
 - Each style is one file in `src/styles/` that draws all four scene types, and is listed in `src/draw.js` and `src/check.mjs`. Text sizes come from `fit`, so check long text with `stills`.
 - In the cartoon style, a flow draws each node as a prop, guessed from its name. Override with `icons`: bank, phone, qr, office, server, database, box, shop. A message with `coin: true` sends money instead of a letter, so use it only where money really moves.
+- The notebook style shows the reel's `headline` on every talk, flow and compare scene, unless the scene has its own. Give each voice line a `show`: it becomes the captions. In its flows, a box on a node adds a row to that card, and `row` (from 0) replaces a row instead. It takes up to 12 messages.
 - People, places and props for cartoons are in `src/styles/cartoon-parts.js`. Add new ones there so every reel can use them.
 - A new font also goes in `FONTS` in `src/project.mjs` and in `src/stage.js`. It must have the ₹ sign and an open licence.
 

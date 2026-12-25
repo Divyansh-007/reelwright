@@ -43,7 +43,7 @@ export const load = (file, style) => {
 };
 
 // Font package and weight, from @fontsource.
-const FONTS = [['kalam', 700], ['fira-code', 700], ['anton', 400]];
+const FONTS = [['kalam', 700], ['fira-code', 700], ['anton', 400], ['baloo-2', 700]];
 
 // Length of each file in src/sounds, in seconds.
 const SOUNDS = {coin: 1.05, ding: 1.82, pop: .27, whoosh: .39, wrong: .37};

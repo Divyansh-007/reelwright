@@ -8,7 +8,7 @@ Apart from five short sound effects, none of these are copied into this reposito
 | [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | Voice model | OpenRAIL-M (model), MIT (sample code) |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Running the voice model | Apache 2.0 |
 | [rough.js](https://github.com/rough-stuff/rough) | Hand-drawn lines | MIT |
-| [Kalam](https://fonts.google.com/specimen/Kalam), [Fira Code](https://github.com/tonsky/FiraCode), [Anton](https://github.com/googlefonts/AntonFont) | Fonts | SIL Open Font License 1.1 |
+| [Kalam](https://fonts.google.com/specimen/Kalam), [Fira Code](https://github.com/tonsky/FiraCode), [Anton](https://github.com/googlefonts/AntonFont), [Baloo 2](https://github.com/EkType/Baloo2) | Fonts | SIL Open Font License 1.1 |
 | [earshot](https://github.com/Leonxlnx/earshot) | Made the sound effects in `src/sounds` | MIT (code). Sounds it makes are free for any use |
 | [FFmpeg](https://ffmpeg.org) | Video encoding, installed by you | LGPL or GPL, depending on the build |
 

@@ -1,6 +1,6 @@
 // Cartoon: people who talk and react, in drawn places. The skit scene is a short acted story and only exists here.
 import {clamp, last, ramp, svg, talkOf} from './kit.js';
-import {C, O, back, board, burst, coin, defs, key, letter, line, person, phone, places, propFor, props, skyBank, stall, at, words} from './cartoon-parts.js';
+import {C, O, back, board, burst, cabin, codePhone, coin, defs, key, letter, line, person, phone, places, propFor, props, skyBank, stall, at, words} from './cartoon-parts.js';
 
 const tone = (t) => ({bad: C.red, good: C.green, warn: C.yellow})[t] ?? C.white;
 const says = (s, f, who) => talkOf(s, who).some(([a, b]) => f >= a + 2 && f < b - 3);
@@ -9,8 +9,26 @@ const shake = (f, from) => f >= from && f < from + 10 ? Math.sin(f * 2.6) * 10 :
 const page = (inner) => svg(defs + inner);
 const NEVER = 1e6;
 
+// What is being said, in large letters. The first line stands still, so the first frame can be read.
+const spoken = (s, f, y) => {
+  const now = last(s.voice, f) ?? s.voice[0];
+  return now.show ? words(now.show, {x: 540, y, w: 940, h: 260, max: 112, color: tone(now.tone), stroke: 22, pop: now === s.voice[0] ? 1 : .7 + .3 * pop(f, now.at)}) : '';
+};
+
+// Someone logs in on a plane while their phone is in airplane mode.
+const plane = (s, f) => {
+  const show = s.codeAt, ok = s.loginAt, fear = key(f, [[ok, 0], [ok + 8, 1], [ok + 40, 1], [ok + 52, 0]]), big = key(f, [[ok, 1], [ok + 14, 0]]), zoom = key(f, [[0, 1], [ok, 1.04], [ok + 14, 1]]), sway = Math.sin(f / 16) * 5;
+  const R = key(f, [[0, [165, 60]], [ok, [165, 60]], [ok + 10, [190, -90]], [ok + 44, [190, -90]], [ok + 58, [165, 60]]]), hop = f > ok && f < ok + 12 ? Math.sin((f - ok) / 12 * Math.PI) * 34 : 0;
+  return page(`<g transform="translate(540 960) scale(${zoom}) translate(-540 ${sway - 960})">${cabin.behind(f)}
+    ${person(f, {who: 'senior', x: 790, y: 1200, turn: key(f, [[0, -.2], [ok, -.2], [ok + 14, -.8]]), left: [-130, 230], right: [120, 230], talk: false, down: key(f, [[0, .8], [ok, .8], [ok + 10, 0]]), brow: fear * .7})}
+    ${person(f, {who: 'junior', x: 290, y: 1200 - hop, turn: key(f, [[0, .7], [ok, .7], [ok + 14, .2], [ok + 44, .2], [ok + 58, .8]]), left: key(f, [[0, [-60, 230]], [ok, [-60, 230]], [ok + 10, [-130, -110]], [ok + 44, [-130, -110]], [ok + 58, [-60, 230]]]), bendL: key(f, [[ok, 40], [ok + 10, -60], [ok + 44, -60], [ok + 58, 40]]), right: R, bendR: 50, talk: says(s, f, 'junior'), brow: fear + .2, mood: 0, down: key(f, [[0, .4], [ok, .4], [ok + 10, 0]]), hold: phone(f, R[0] + 8, R[1] - 42, 8, 'paid')})}
+    ${cabin.front(f, f >= ok)}</g>
+    ${f < show || big < .02 ? '' : at(690, 960, codePhone(f, s.code, s.app ?? 'Authenticator'), .95 * big * pop(f, show, 11), 3)}
+    ${f < ok ? '' : board(446, 1290, 400, 140, '#22b573', words('Login OK', {x: 200, y: 70, w: 350, h: 120, max: 92, stroke: 14}), pop(f, ok))}${burst(620, 1300, f, ok)}${spoken(s, f, 430)}`);
+};
+
 // A customer pays, the shopkeeper's phone is off, and the money lands in a bank in the sky.
-const skit = (s, f) => {
+const shopStall = (s, f) => {
   const paid = s.paidAt, off = s.phoneOffAt ?? NEVER, shock = s.shockAt ?? NEVER, up = s.bankAt ?? NEVER, land = up + 48;
   const first = s.voice.find((v) => v.who !== 'senior')?.at ?? 0;
   const cam = key(f, [[0, [540, 960, 1]], [off - 6, [540, 960, 1.05]], [off + 6, [690, 900, 1.32]], [shock + 14, [690, 900, 1.32]], [shock + 26, [520, 960, 1.05]], [up, [540, 960, 1]], [up + 42, [540, -590, 1]], [up + 130, [540, -590, 1.05]]]);
@@ -30,6 +48,8 @@ const skit = (s, f) => {
   const caption = !show || (f > up && !above) ? '' : words(show, {x: 540, y: above ? 1330 : 345, w: above ? 760 : 940, h: 260, max: 112, color: tone(now.tone), stroke: 22, pop: now === s.voice[0] ? 1 : .7 + .3 * pop(f, now.at)});
   return page(`<g transform="translate(540 960) scale(${cam[2]}) translate(${-cam[0]} ${-cam[1]})">${places.street(f)}${f > up ? skyBank(f, s.bank ?? 'BANK', land) : ''}${f < up + 40 ? stall.behind() + keeper + (dead > .5 ? at(770 + V[0] + nod, 960 + V[1] - 108, phone(f, 0, 0, -8 + nod, 'dead')) : '') + stall.front(f, s.sign ?? 'CHAI') + customer : ''}${money}${burst(540, -930, f, land)}${plus}</g>${caption}`);
 };
+
+const skit = (s, f) => s.set === 'plane' ? plane(s, f) : shopStall(s, f);
 
 const hook = (s, f) => {
   const hit = s.alerts.length > 1 ? s.alerts.at(-1).at : NEVER, fear = key(f, [[hit, 0], [hit + 8, 1]]);
