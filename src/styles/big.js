@@ -1,0 +1,73 @@
+// Big text: poster type that fills the screen. The background colour says whether things are going well or badly.
+import {box, clamp, esc, fit, last, pop, ramp, talkOf} from './kit.js';
+
+const C = {ink: '#17130f', white: '#ffffff', yellow: '#ffc400', orange: '#ff8a1f', red: '#d92a1c', green: '#1fbf75'};
+const paper = (t) => ({bad: C.red, good: C.green, warn: C.orange})[t] ?? C.yellow;
+const on = (bg) => bg === C.red || bg === C.ink ? C.white : C.ink;
+
+// Character widths of the Anton font, which is far from even.
+const narrow = {' ': 0.23, I: 0.24, '.': 0.24, ',': 0.25, '!': 0.24, ':': 0.25, "'": 0.22, '-': 0.32, 1: 0.34, M: 0.76, W: 0.72};
+const advance = (c) => narrow[c] ?? 0.51;
+const LEAD = 1.16;
+const block = (text, o, color, style = '') => {
+  const {size, lines} = fit(String(text).toUpperCase(), {lead: LEAD, advance, ...o});
+  return `<div style="font-size:${size}px;line-height:${LEAD};color:${color};white-space:nowrap;${style}">${lines.map(esc).join('<br>')}</div>`;
+};
+const fill = (color, l = 0, t = 0, w = 1080, h = 1920) => `<div style="${box(l, t, w, h)};background:${color}"></div>`;
+// Lands from slightly too large, like a stamp.
+const slam = (f, at, style, inner) => f < at ? '' : `<div style="${style};transform-origin:0 50%;transform:scale(${1 + 0.35 * (1 - ramp(f, at, 7))});opacity:${clamp((f - at + 1) / 3)}">${inner}</div>`;
+const shakeAt = (f, at) => f >= at && f < at + 10 ? Math.sin(f * 2.6) * 12 : 0;
+
+const hook = (s, f) => {
+  const worst = s.alerts.at(-1), hit = s.alerts.length > 1 && f >= worst.at, bg = hit ? C.red : C.yellow;
+  return `${fill(bg)}<div style="position:absolute;inset:0;transform:translateX(${s.alerts.length > 1 ? shakeAt(f, worst.at) : 0}px)">
+  <div style="position:absolute;left:70px;top:235px">${block(s.line1, {w: 940, h: 130, max: 112}, on(bg))}</div>
+  <div style="position:absolute;left:70px;top:370px">${block(s.line2, {w: 940, h: 540, max: 250}, on(bg))}</div>
+  ${s.alerts.map((m, i) => slam(f, m.at, `${box(70, 930 + i * 252, 770, 234)};background:${C.ink}`, `<div style="position:absolute;left:34px;top:20px">${block(m.big, {w: 400, h: 200, max: 150}, i ? C.white : C.yellow, `line-height:194px`)}</div>
+    <div style="${box(450, 0, 300, 234)};display:flex;flex-direction:column;justify-content:center">${block(m.from, {w: 290, h: 60, max: 48}, C.yellow)}${block(m.small, {w: 290, h: 130, max: 54}, C.white)}</div>`)).join('')}</div>`;
+};
+
+const talk = (s, f) => {
+  const st = s.stamp, up = ramp(f, s.answerAt - 4, 9), speaking = (who) => talkOf(s, who).some(([a, b]) => f >= a && f < b);
+  const name = (t, color, live) => `<div style="display:flex;align-items:center;gap:22px">${block(t, {w: 600, h: 80, max: 60}, color)}<div style="width:${live ? 26 + 12 * Math.sin(f / 2) : 20}px;height:20px;background:${color}"></div></div>`;
+  return `${fill(C.ink)}<div style="position:absolute;inset:0;transform:translateX(${shakeAt(f, st.at)}px)">
+  <div style="position:absolute;left:70px;top:235px">${name('Interviewer', C.yellow, speaking('interviewer'))}</div>
+  <div style="position:absolute;left:70px;top:320px">${block(s.question, {w: 940, h: 450, max: 190}, C.white)}</div>
+  <div style="position:absolute;left:-20px;top:${800 + 1120 * (1 - up)}px;width:1120px;height:1140px;background:${C.yellow}"><div style="position:absolute;left:90px;top:26px">${name('Junior', C.ink, speaking('junior'))}</div>
+    <div style="position:absolute;left:90px;top:104px">${block(s.answer, {w: 940, h: 190, max: 160}, C.ink, f >= st.at ? `text-decoration:line-through;text-decoration-color:${C.red};text-decoration-thickness:14px` : '')}</div></div>
+  ${slam(f, st.at, `${box(70, 1130, 770, 310)};background:${C.red}`, `<div style="position:absolute;left:36px;top:6px">${block(st.big, {w: 700, h: 210, max: 180}, C.white)}</div><div style="position:absolute;left:36px;top:212px">${block(st.small, {w: 700, h: 90, max: 70}, C.white)}</div>`)}</div>`;
+};
+
+// One step at a time: who is talking to whom on top, what they say in the biggest type below.
+const flow = (s, f) => {
+  const note = last(s.notes, f), total = last(s.counter ?? [], f), step = s.messages.reduce((a, m, i) => f >= m.at ? i : a, -1), m = s.messages[step];
+  const bg = paper(note?.tone), ink = on(bg), n = s.nodes.length, gap = 30, w = (940 - gap * (n - 1)) / n, cx = (i) => 70 + i * (w + gap) + w / 2;
+  const nodes = s.nodes.map((t, i) => {
+    const live = m && (m.from === i || m.to === i);
+    return `<div style="${box(cx(i) - w / 2, 510, w, 130)};border:8px solid ${ink};${live ? `background:${ink};` : ''}display:flex;align-items:center;justify-content:center">${block(t, {w: w - 50, h: 110, max: 76}, live ? bg : ink)}</div>`;
+  }).join('');
+  let token = '';
+  if (m) {
+    const p = ramp(f, m.at, 14), a = cx(m.from), b = cx(m.to), x = a + (b - a) * (m.lost ? 0.62 : 1) * p, d = Math.sign(b - a);
+    const cross = m.lost && f >= m.at + 13;
+    token = a === b ? `<rect x="${a - w / 2 * p}" y="694" width="${w * p}" height="22" fill="${ink}"/>`
+      : `<path d="M${a} 705 H${x}" stroke="${ink}" stroke-width="22"/>${cross ? `<path d="M${x - 34} 671 l68 68 m0 -68 l-68 68" stroke="${bg === C.red ? C.white : C.red}" stroke-width="22"/>` : `<path d="M${x - d * 6} 665 L${x + d * 44} 705 L${x - d * 6} 745 Z" fill="${ink}"/>`}`;
+    token = `<svg width="1080" height="1920" style="position:absolute;left:0;top:0">${token}</svg>`;
+  }
+  return `${fill(bg)}${note ? slam(f, note.at, box(70, 232, 940, 240), `<div style="height:240px;display:flex;align-items:center">${block(note.text, {w: 940, h: 240, max: 118}, ink)}</div>`) : ''}${nodes}${token}
+  ${m ? slam(f, m.at, box(70, 790, 770, 400), `<div style="height:400px;display:flex;align-items:center">${block(m.text, {w: 770, h: 400, max: 240}, ink, m.lost && f >= m.at + 13 ? `text-decoration:line-through;text-decoration-thickness:16px` : '')}</div>`) : ''}
+  ${total ? pop(f, total.at, `${box(70, 1230, 770, 190)};background:${C.ink};display:flex;align-items:center;padding-left:36px`, block(total.text, {w: 700, h: 170, max: 128}, total.tone ? paper(total.tone) === C.red ? '#ff6a5c' : paper(total.tone) : C.white)) : ''}`;
+};
+
+const punch = (s, f) => {
+  const {size, lines} = fit(s.term.toUpperCase(), {w: 940, h: 520, max: 280, lead: LEAD, advance});
+  return `${fill(C.ink)}<div style="position:absolute;left:70px;top:235px;opacity:${ramp(f, -4)}">${block(s.lead, {w: 940, h: 90, max: 72}, C.white)}</div>
+  <div style="position:absolute;left:70px;top:330px;font-size:${size}px;line-height:${LEAD};color:${C.yellow};white-space:nowrap">${lines.map((l, i) => slam(f, 8 + i * 7, '', esc(l)) || '<div>&#160;</div>').join('')}</div>
+  <div style="position:absolute;left:70px;top:890px">${s.lines.map((l, i) => slam(f, (s.linesAt ?? 34) + i * 30, '', block(l, {w: 770, h: 130, max: 106}, i === s.lines.length - 1 ? C.green : C.white))).join('')}</div>
+  ${slam(f, s.ctaAt, `${box(70, 1230, 770, 190)};background:${C.yellow};display:flex;align-items:center;padding-left:36px`, block(s.cta, {w: 700, h: 180, max: 90}, C.ink))}`;
+};
+
+export const background = C.ink;
+export const text = `color:${C.ink};font-family:Anton;font-weight:400`;
+export const dim = (f, s) => s.type === 'flow' ? on(paper(last(s.notes, f)?.tone)) : s.type === 'hook' ? (s.alerts.length > 1 && f >= s.alerts.at(-1).at ? C.white : C.ink) : s.type === 'talk' ? (f >= s.answerAt ? C.ink : C.white) : C.white;
+export const types = {hook, talk, flow, punch};

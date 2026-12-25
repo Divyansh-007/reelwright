@@ -1,0 +1,7 @@
+node_modules
+.reel
+out
+reels
+.env
+__pycache__
+.DS_Store

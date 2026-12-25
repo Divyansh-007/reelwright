@@ -1,0 +1,246 @@
+{
+ "handle": "",
+ "cover": 65,
+ "style": "chalk",
+ "caption": "Price badal diya, phir bhi customer ko purana dikha. Galti database ki nahi, cache ki thi.\n\nData badle toh cache ki purani entry hatao. Agli request naya data le aayegi.\n\n#systemdesign #backenddeveloper #caching",
+ "scenes": [
+  {
+   "type": "hook",
+   "line1": "Price badal diya.",
+   "line2": "Purana hi dikha!",
+   "alerts": [
+    {
+     "at": -20,
+     "from": "Admin panel",
+     "big": "₹799",
+     "small": "naya price save"
+    },
+    {
+     "at": "v1+6",
+     "from": "Customer app",
+     "big": "₹999",
+     "small": "abhi bhi purana!"
+    }
+   ],
+   "voice": [
+    {
+     "who": "senior",
+     "say": "Price बदल दिया।"
+    },
+    {
+     "who": "senior",
+     "say": "फिर भी पुराना ही दिखा!"
+    }
+   ]
+  },
+  {
+   "type": "talk",
+   "question": "Price badla, par app mein purana dikh raha hai. Kyun?",
+   "answerAt": "v1-4",
+   "answer": "Server restart karo!",
+   "stamp": {
+    "at": "v2",
+    "big": "GALAT",
+    "small": "kal phir purana dikhega"
+   },
+   "voice": [
+    {
+     "who": "interviewer",
+     "say": "Price बदला, पर app में पुराना दिख रहा है। क्यों?"
+    },
+    {
+     "who": "junior",
+     "say": "Server restart करो!",
+     "pause": 4
+    },
+    {
+     "who": "senior",
+     "say": "गलत! कल फिर पुराना दिखेगा।",
+     "pause": 4
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "nodes": [
+    "App",
+    "Cache",
+    "Server"
+   ],
+   "notes": [
+    {
+     "at": 0,
+     "text": "Asli problem dekho"
+    },
+    {
+     "at": "v1",
+     "text": "App ne cache se poocha"
+    },
+    {
+     "at": "v2",
+     "text": "Cache mein purana hi tha!",
+     "tone": "bad"
+    }
+   ],
+   "messages": [
+    {
+     "at": "v0+10",
+     "from": 2,
+     "to": 2,
+     "text": "₹799 save"
+    },
+    {
+     "at": "v1",
+     "from": 0,
+     "to": 1,
+     "text": "price kya hai?"
+    },
+    {
+     "at": "v2",
+     "from": 1,
+     "to": 0,
+     "text": "₹999",
+     "tone": "bad"
+    }
+   ],
+   "counter": [
+    {
+     "at": "v2+10",
+     "text": "App mein: ₹999",
+     "tone": "bad"
+    }
+   ],
+   "voice": [
+    {
+     "who": "senior",
+     "say": "Server में नया price save हुआ।"
+    },
+    {
+     "who": "senior",
+     "say": "App ने cache से पूछा।"
+    },
+    {
+     "who": "senior",
+     "say": "लेकिन cache में पुराना ही था।"
+    }
+   ],
+   "hold": 12
+  },
+  {
+   "type": "flow",
+   "nodes": [
+    "App",
+    "Cache",
+    "Server"
+   ],
+   "notes": [
+    {
+     "at": 0,
+     "text": "Price badle, toh cache saaf karo",
+     "tone": "good"
+    },
+    {
+     "at": "v1",
+     "text": "Ab cache khaali hai"
+    },
+    {
+     "at": "v2",
+     "text": "Naya price mil gaya!",
+     "tone": "good"
+    }
+   ],
+   "messages": [
+    {
+     "at": "v0+8",
+     "from": 2,
+     "to": 2,
+     "text": "₹799 save"
+    },
+    {
+     "at": "v0+36",
+     "from": 2,
+     "to": 1,
+     "text": "purana hatao",
+     "tone": "good"
+    },
+    {
+     "at": "v1",
+     "from": 0,
+     "to": 1,
+     "text": "price kya hai?"
+    },
+    {
+     "at": "v1+30",
+     "from": 1,
+     "to": 2,
+     "text": "mere paas nahi",
+     "tone": "warn"
+    },
+    {
+     "at": "v2",
+     "from": 2,
+     "to": 0,
+     "text": "₹799",
+     "tone": "good"
+    }
+   ],
+   "counter": [
+    {
+     "at": "v2+10",
+     "text": "App mein: ₹799",
+     "tone": "good"
+    }
+   ],
+   "voice": [
+    {
+     "who": "senior",
+     "say": "Price बदलते ही, server cache से पुराना price हटाए।",
+     "speed": 0.95
+    },
+    {
+     "who": "senior",
+     "say": "अब app पूछेगा, तो cache खाली मिलेगा।",
+     "speed": 0.95,
+     "pause": 14
+    },
+    {
+     "who": "senior",
+     "say": "और server नया price देगा।",
+     "speed": 0.95,
+     "pause": 14
+    }
+   ],
+   "hold": 20
+  },
+  {
+   "type": "punch",
+   "lead": "Isko kehte hain",
+   "term": "Cache Invalidation",
+   "lines": [
+    "Data badla,",
+    "toh cache bhi hatao."
+   ],
+   "linesAt": "v1",
+   "cta": "Save kar lo, kaam aayega",
+   "ctaAt": "v2-4",
+   "voice": [
+    {
+     "who": "senior",
+     "say": "इसको कहते हैं, cache invalidation।",
+     "speed": 0.92
+    },
+    {
+     "who": "senior",
+     "say": "Data बदला, तो cache भी हटाओ।",
+     "pause": 8
+    },
+    {
+     "who": "senior",
+     "say": "Save कर लो, काम आएगा।",
+     "pause": 8
+    }
+   ],
+   "hold": 14
+  }
+ ]
+}

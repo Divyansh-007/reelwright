@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import fs from 'node:fs';
+import test from 'node:test';
+import {applyTiming, totalFrames} from '../src/timing.mjs';
+import {checkScript, checkTiming, styleNames} from '../src/check.mjs';
+import {drawFrame, styles} from '../src/draw.js';
+
+const source = JSON.parse(fs.readFileSync(new URL('../examples/stale-cache.json', import.meta.url), 'utf8'));
+const spoken = source.scenes.flatMap((s) => s.voice).map(() => ({file: 'x.wav', sec: 2}));
+
+test('voice lines set the timing', () => {
+  const reel = applyTiming({scenes: [{type: 'x', a: {at: 'v1+10'}, voice: [{}, {pause: 5}]}]}, [{sec: 1}, {sec: 2}]);
+  const [s] = reel.scenes;
+  assert.deepEqual(s.voice.map((v) => [v.at, v.len]), [[4, 30], [43, 60]]);
+  assert.equal(s.a.at, 53);
+  assert.equal(s.frames, 113);
+});
+test('a time that points at a missing voice line is refused', () => {
+  assert.throws(() => applyTiming({scenes: [{at: 'v3', voice: [{}]}]}, [{sec: 1}]), /not a voice line/);
+});
+for (const style of styleNames) test(`the example passes and every frame draws in the ${style} style`, () => {
+  assert.deepEqual(checkScript(source), []);
+  const reel = applyTiming({...source, style}, spoken);
+  assert.deepEqual(checkTiming(reel).filter((e) => !e.includes('45s')), []);
+  for (let f = 0; f < totalFrames(reel); f++) assert.doesNotMatch(drawFrame(reel, f), /NaN|undefined|Infinity/, `frame ${f}`);
+});
+test('the same frame is always drawn the same', () => {
+  const reel = applyTiming(source, spoken);
+  const a = drawFrame(reel, 200);
+  drawFrame(reel, 10);
+  assert.equal(drawFrame(reel, 200), a);
+});
+test('script text cannot add markup', () => {
+  const bad = structuredClone(source);
+  bad.scenes[0].line1 = '<img src=x>';
+  for (const style of styleNames) assert.doesNotMatch(drawFrame(applyTiming({...bad, style}, spoken), 5), /<img/i);
+});
+test('a scene can have its own style', () => {
+  assert.deepEqual(Object.keys(styles), styleNames);
+  const mixed = structuredClone(source);
+  mixed.style = 'code';
+  mixed.scenes[0].style = 'big';
+  const reel = applyTiming(mixed, spoken);
+  assert.match(drawFrame(reel, 0), /Anton/);
+  assert.match(drawFrame(reel, reel.scenes[0].frames), /Fira Code/);
+  mixed.scenes[1].style = 'neon';
+  assert.match(checkScript(mixed).join(), /neon/);
+});
+test('mistakes are explained', () => {
+  const bad = structuredClone(source);
+  bad.scenes[0].line2 = 'x'.repeat(30);
+  bad.scenes[2].messages[0].to = 9;
+  const errors = checkScript(bad).join('\n');
+  assert.match(errors, /limit 19/);
+  assert.match(errors, /node that does not exist/);
+});
+test('the word list respells whole words only, per voice', {skip: !fs.existsSync(new URL('../.reel/venv/bin/python', import.meta.url)) && 'run setup first'}, () => {
+  const code = `import sys; sys.path.insert(0, "src"); from voice import respell
+L = {"app": "A", "retry": {"default": "D", "8": "E"}}
+print(respell("App happy Retry", L, 8), respell("retry", L, 5))`;
+  const r = spawnSync('.reel/venv/bin/python', ['-c', code], {encoding: 'utf8'});
+  assert.equal(r.stdout.trim(), 'A happy E D', r.stderr);
+});

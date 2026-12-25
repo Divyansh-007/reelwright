@@ -1,0 +1,14 @@
+// Draws one frame of the whole reel, in the style the reel or the scene asks for.
+import * as chalk from './styles/chalk.js';
+import * as code from './styles/code.js';
+import * as big from './styles/big.js';
+import {esc} from './styles/kit.js';
+
+export const styles = {chalk, code, big};
+
+export const drawFrame = (reel, frame) => {
+  let f = Math.max(0, frame), i = 0;
+  while (i < reel.scenes.length - 1 && f >= reel.scenes[i].frames) f -= reel.scenes[i++].frames;
+  const s = reel.scenes[i], style = styles[s.style ?? reel.style ?? 'chalk'];
+  return `<div style="position:absolute;inset:0;overflow:hidden;background:${style.background};${style.text}">${style.types[s.type](s, f)}${reel.handle ? `<div style="position:absolute;top:1450px;left:90px;font-size:36px;color:${style.dim(f, s)}">${esc(reel.handle)}</div>` : ''}</div>`;
+};

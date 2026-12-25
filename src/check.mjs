@@ -1,0 +1,49 @@
+// Catches mistakes before a render: missing parts, text too long for its box, items that appear too late.
+import {FPS, totalFrames} from './timing.mjs';
+
+const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt']};
+export const styleNames = ['chalk', 'code', 'big'];
+const people = ['senior', 'junior', 'interviewer'];
+
+// Problems in the script file itself, before any voice is made.
+export const checkScript = (reel) => {
+  if (!Array.isArray(reel.scenes) || !reel.scenes.length) return ['the reel has no scenes'];
+  const errors = [];
+  for (const s of [reel, ...reel.scenes]) if (s.style !== undefined && !styleNames.includes(s.style)) errors.push(`"style": "${s.style}" does not exist, use ${styleNames.join(', ')}`);
+  reel.scenes.forEach((s, i) => {
+    const w = `scene ${i + 1} (${s.type})`;
+    const max = (t, n) => { if (String(t ?? '').length > n) errors.push(`${w}: "${t}" is ${t.length} characters, limit ${n}`); };
+    if (!need[s.type]) return errors.push(`${w}: unknown type, use ${Object.keys(need).join(', ')}`);
+    const missing = need[s.type].filter((k) => s[k] === undefined);
+    if (missing.length) return errors.push(`${w}: missing ${missing.join(', ')}`);
+    for (const v of s.voice ?? []) {
+      if (!people.includes(v.who)) errors.push(`${w}: "who" must be ${people.join(', ')}`);
+      if (!v.say && !v.audio) errors.push(`${w}: a voice line needs "say" or "audio"`);
+    }
+    if (s.type === 'hook') { max(s.line1, 24); max(s.line2, 19); if (s.alerts.length > 2) errors.push(`${w}: at most 2 alerts`); s.alerts.forEach((a) => { max(a.big, 10); max(a.small, 20); }); }
+    if (s.type === 'talk') { max(s.question, 60); max(s.answer, 34); max(s.stamp.big, 11); max(s.stamp.small, 28); }
+    if (s.type === 'flow') {
+      if (s.nodes.length < 2 || s.nodes.length > 3) errors.push(`${w}: use 2 or 3 nodes`);
+      if (!s.messages.length || s.messages.length > 7) errors.push(`${w}: use 1 to 7 messages`);
+      s.nodes.forEach((n) => max(n, 8)); s.notes.forEach((n) => max(n.text, 42)); (s.counter ?? []).forEach((n) => max(n.text, 24));
+      s.messages.forEach((m) => { max(m.text, 15); if (!s.nodes[m.from] || !s.nodes[m.to]) errors.push(`${w}: "${m.text}" points at a node that does not exist`); });
+    }
+    if (s.type === 'punch') { max(s.term, 32); s.lines.forEach((l) => max(l, 26)); max(s.cta, 28); }
+  });
+  return errors;
+};
+
+// Problems that only show once the voice sets the timing.
+export const checkTiming = (reel) => {
+  const errors = [];
+  reel.scenes.forEach((s, i) => {
+    const late = (at, what) => { if (at > s.frames - 25) errors.push(`scene ${i + 1} (${s.type}): "${what}" appears too close to the end`); };
+    if (s.type === 'hook') s.alerts.forEach((a) => late(a.at, a.big));
+    if (s.type === 'talk') late(s.stamp.at, s.stamp.big);
+    if (s.type === 'flow') [...s.notes, ...(s.counter ?? []), ...s.messages].forEach((n) => late(n.at, n.text));
+    if (s.type === 'punch') late(s.ctaAt, s.cta);
+  });
+  const sec = totalFrames(reel) / FPS;
+  if (sec > 45) errors.push(`the reel is ${sec.toFixed(1)}s, keep it under 45s`);
+  return errors;
+};
