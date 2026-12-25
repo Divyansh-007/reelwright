@@ -16,7 +16,7 @@ const slam = (f, at, style, inner) => f < at ? '' : `<div style="${style};transf
 const shakeAt = (f, at) => f >= at && f < at + 10 ? Math.sin(f * 2.6) * 12 : 0;
 
 const hook = (s, f) => {
-  const worst = s.alerts.at(-1), hit = s.alerts.length > 1 && f >= worst.at, bg = hit ? C.red : C.yellow;
+  const worst = s.alerts.at(-1), hit = s.alerts.length > 1 && f >= worst.at, bg = hit ? paper(worst.tone ?? 'bad') : C.yellow;
   return `${fill(bg)}<div style="position:absolute;inset:0;transform:translateX(${s.alerts.length > 1 ? shakeAt(f, worst.at) : 0}px)">
   <div style="position:absolute;left:70px;top:235px">${block(s.line1, {w: 940, h: 130, max: 112}, on(bg))}</div>
   <div style="position:absolute;left:70px;top:370px">${block(s.line2, {w: 940, h: 540, max: 250}, on(bg))}</div>
@@ -66,5 +66,5 @@ const punch = (s, f) => {
 
 export const background = C.ink;
 export const text = `color:${C.ink};font-family:Anton;font-weight:400`;
-export const dim = (f, s) => s.type === 'flow' ? on(paper(last(s.notes, f)?.tone)) : s.type === 'hook' ? (s.alerts.length > 1 && f >= s.alerts.at(-1).at ? C.white : C.ink) : s.type === 'talk' ? (f >= s.answerAt ? C.ink : C.white) : C.white;
+export const dim = (f, s) => s.type === 'flow' ? on(paper(last(s.notes, f)?.tone)) : s.type === 'hook' ? on(s.alerts.length > 1 && f >= s.alerts.at(-1).at ? paper(s.alerts.at(-1).tone ?? 'bad') : C.yellow) : s.type === 'talk' ? (f >= s.answerAt ? C.ink : C.white) : C.white;
 export const types = {hook, talk, flow, punch};

@@ -29,8 +29,8 @@ const hook = (s, f) => {
   <div style="${box(33, 720, 1014, 727)};background:${C.bg};border-top:3px solid ${C.line};border-radius:0 0 23px 23px"></div>
   <div style="position:absolute;left:80px;top:744px;font-size:32px;color:${C.dim}">TERMINAL</div>
   ${s.alerts.map((m, i) => {
-    const color = i ? C.red : C.yellow;
-    return pop(f, m.at, `${box(80, 820 + i * 305, 760, 280)};transform-origin:0 50%`, `<div style="display:flex;gap:20px;align-items:center;font-size:38px;color:${C.ink}">${chip(i ? 'ERROR' : 'WARN', color)}<span>${esc(m.from)}</span></div>
+    const color = m.tone ? tone(m.tone) : i ? C.red : C.yellow;
+    return pop(f, m.at, `${box(80, 820 + i * 305, 760, 280)};transform-origin:0 50%`, `<div style="display:flex;gap:20px;align-items:center;font-size:38px;color:${C.ink}">${chip(m.tone === 'good' ? 'OK' : i ? 'ERROR' : 'WARN', color)}<span>${esc(m.from)}</span></div>
       ${block(m.big, {w: 760, h: 170, max: 128}, color)}<div style="font-size:42px;line-height:1.1;color:${C.ink}">${esc(m.small)}</div>`);
   }).join('')}</div>`;
 };

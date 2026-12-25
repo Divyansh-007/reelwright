@@ -14,7 +14,7 @@ const hook = (s, f) => {
     shape(f, {kind: 'rectangle', args: [270, 580, 540, 830], width: 8, at: -20, seed: 2, fill: C.panel})
     + shape(f, {kind: 'line', args: [460, 622, 620, 622], width: 7, at: -20, seed: 3}) + shape(f, {kind: 'circle', args: [540, 1360, 50], at: -20, seed: 4}))}
   ${s.alerts.map((m, i) => {
-    const color = i ? C.red : C.yellow;
+    const color = m.tone ? tone(m.tone) : i ? C.red : C.yellow;
     return pop(f, m.at, box(306, 690 + i * 270, 468, 220), svg(shape(f, {kind: 'rectangle', args: [0, 0, 468, 220], color, at: -20, seed: 20 + i, fill: C.bg}), 468, 220)
       + `<div style="position:absolute;left:30px;top:24px"><div style="font-size:36px;color:${C.dim}">${esc(m.from)}</div><div style="font-size:${size(m.big, 415, 90, 72)}px;line-height:1.05;white-space:nowrap;color:${color}">${esc(m.big)}</div><div style="font-size:38px">${esc(m.small)}</div></div>`);
   }).join('')}</div>`;

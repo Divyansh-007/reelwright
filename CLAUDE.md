@@ -3,7 +3,7 @@
 One reel is one JSON file. Write JSON first. Change `src/` only when a reel needs a new kind of scene.
 
 ## Scenes (30 frames = 1 second)
-- `hook`: line1, line2, up to 2 alerts {at, from, big, small}. It must be readable on frame 0, so give the first alert `at: -20`.
+- `hook`: line1, line2, up to 2 alerts {at, from, big, small, tone?}. The second alert is bad news unless it has `tone: "good"`. It must be readable on frame 0, so give the first alert `at: -20`.
 - `talk`: question, answer, answerAt, stamp {at, big, small}.
 - `flow`: 2 or 3 nodes, up to 7 messages {at, from, to, text, tone, lost}, notes {at, text, tone}, counter {at, text, tone}. The same `from` and `to` draws a box on that node. `lost: true` draws a broken arrow.
 - `punch`: lead, term, lines, linesAt, cta, ctaAt.
