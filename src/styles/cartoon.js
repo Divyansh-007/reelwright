@@ -86,4 +86,6 @@ const punch = (s, f) => page(`${places.plaza(f, 1130)}<rect width="1080" height=
 export const background = '#1a1246';
 export const text = `color:${C.white};font-family:Anton;font-weight:400`;
 export const dim = () => C.white;
+// Beside the people, who stand on the left, and outlined so it reads on any background.
+export const handle = `top:1440px;left:410px;width:440px;text-align:center;font-size:42px;-webkit-text-stroke:12px ${O};paint-order:stroke fill;stroke-linejoin:round`;
 export const types = {hook, talk, flow, punch, skit};
