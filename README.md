@@ -25,7 +25,7 @@ Reelwright is for people who explain things: developers, teachers and anyone who
 - **Five looks.** Use one for the whole reel, or mix them scene by scene.
 - **Open source.** The code is MIT, so you can change it and use it for paid work. The voice has [its own terms](#licence).
 
-Version 0.5. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
+Version 0.6. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
 
 **On this page:** [Quick start](#quick-start) · [Your first reel](#your-first-reel) · [Styles](#styles) · [Scenes](#scenes) · [Timing](#timing) · [Voices](#voices) · [Sound effects](#sound-effects) · [Commands](#commands) · [Use it with Claude Code](#use-it-with-claude-code) · [Problems](#problems) · [How it works](#how-it-works) · [Contributing](#contributing) · [Licence](#licence)
 
@@ -171,7 +171,7 @@ You never need to count seconds. Any field named `at`, or ending in `At`, can po
 - `"v1+15"` is 15 frames after that, which is half a second.
 - A plain number counts frames from the start of the scene.
 
-Add `"pause": 14` to a voice line for a gap before it, and `"hold": 20` to a scene to keep it on screen a little longer.
+Lines follow each other quickly, about a fifth of a second apart, because silence makes people scroll away. Add `"pause": 4` to a voice line for a small extra gap before it, for example before a new step or a joke. Add `"hold": 16` to the last scene so people can read the ask.
 
 ## Voices
 
@@ -243,7 +243,7 @@ For anything else, [open an issue](https://github.com/Divyansh-007/reelwright/is
 ## How it works
 
 1. **Check.** The script is checked for missing fields, long text and unknown names.
-2. **Speak.** [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) speaks each line on your computer. Lines you haven't changed are reused.
+2. **Speak.** [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) speaks each line on your computer. Long pauses inside a line are shortened. Lines you haven't changed are reused, so a take you like stays the same until you delete `.reel/voice/`. Another computer will record a slightly different take.
 3. **Time.** The length of each spoken line sets when everything moves.
 4. **Draw.** Each frame is drawn with code from its frame number, so the same script gives the same pictures.
 5. **Render.** [HyperFrames](https://github.com/heygen-com/hyperframes) and FFmpeg turn the frames and sound into a video.

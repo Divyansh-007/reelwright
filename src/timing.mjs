@@ -1,13 +1,13 @@
 // Works out all timings from the spoken lines. 30 frames = 1 second.
 export const FPS = 30;
-const GAP = 4;
+const GAP = 2, START = 2, END = 2; // Frames between lines, and at the start and end of a scene. Longer gaps feel like dead air.
 
 // spoken: one {file, sec} per voice line, in order.
 export const applyTiming = (source, spoken) => {
   const reel = structuredClone(source);
   let n = 0;
   reel.scenes.forEach((s, i) => {
-    let t = 4;
+    let t = START;
     s.voice = (s.voice ?? []).map((l) => {
       const {file, sec} = spoken[n++];
       const at = t + (l.pause ?? 0), len = Math.ceil(sec * FPS);
@@ -28,7 +28,7 @@ export const applyTiming = (source, spoken) => {
     };
     fix(s);
     if (!s.voice.length && !s.frames) throw new Error(`Scene ${i + 1} needs "voice" lines or a length in "frames".`);
-    s.frames ??= t + (s.hold ?? 6);
+    s.frames ??= t + (s.hold ?? END);
   });
   return reel;
 };

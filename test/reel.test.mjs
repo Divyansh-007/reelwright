@@ -12,9 +12,9 @@ const spoken = source.scenes.flatMap((s) => s.voice).map(() => ({file: 'x.wav', 
 test('voice lines set the timing', () => {
   const reel = applyTiming({scenes: [{type: 'x', a: {at: 'v1+10'}, voice: [{}, {pause: 5}]}]}, [{sec: 1}, {sec: 2}]);
   const [s] = reel.scenes;
-  assert.deepEqual(s.voice.map((v) => [v.at, v.len]), [[4, 30], [43, 60]]);
-  assert.equal(s.a.at, 53);
-  assert.equal(s.frames, 113);
+  assert.deepEqual(s.voice.map((v) => [v.at, v.len]), [[2, 30], [39, 60]]);
+  assert.equal(s.a.at, 49);
+  assert.equal(s.frames, 103);
 });
 test('a time that points at a missing voice line is refused', () => {
   assert.throws(() => applyTiming({scenes: [{at: 'v3', voice: [{}]}]}, [{sec: 1}]), /not a voice line/);
@@ -98,6 +98,16 @@ test('mistakes are explained', () => {
   const errors = checkScript(bad).join('\n');
   assert.match(errors, /limit 19/);
   assert.match(errors, /node that does not exist/);
+});
+test('long pauses inside a line are shortened, and speech is kept', {skip: !fs.existsSync(new URL('../.reel/venv/bin/python', import.meta.url)) && 'run setup first'}, () => {
+  const code = `import sys; sys.path.insert(0, 'src')
+import numpy as np, voice
+sr = 24000; tone = lambda s: .2 * np.sin(np.arange(int(s * sr)) * .1).astype('f4'); quiet = lambda s: np.zeros(int(s * sr), 'f4')
+a = np.concatenate([quiet(.3), tone(.5), quiet(.6), tone(.5), quiet(.1), tone(.2), quiet(.3)])
+for inside in (True, False):
+    b = voice.tighten(a, sr, inside); print(round(len(b) / sr, 1), round(float((np.abs(b) > 0).sum()) / sr, 1))`;
+  const r = spawnSync('.reel/venv/bin/python', ['-c', code], {cwd: new URL('..', import.meta.url), encoding: 'utf8'});
+  assert.equal(r.stdout.trim(), '1.6 1.2\n2.0 1.2', r.stderr);
 });
 test('the word list respells whole words only, per voice', {skip: !fs.existsSync(new URL('../.reel/venv/bin/python', import.meta.url)) && 'run setup first'}, () => {
   const code = `import sys; sys.path.insert(0, "src"); from voice import respell
