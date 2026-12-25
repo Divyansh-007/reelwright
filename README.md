@@ -1,73 +1,260 @@
 # Reelwright
 
-Turns one script file into a finished 1080x1920 reel, with a Hinglish voice and a cover image. Pick from five looks. It uses only free tools, runs on your own computer and needs no account or API key.
+**Write a short script. Get a finished Instagram Reel, with animation, a Hinglish voice, captions and a cover.**
 
-Version 0.4. Made for macOS on Apple Silicon and tested on Linux so far. Windows is not supported yet.
+<img src="docs/demo.gif" width="260" alt="A cartoon customer pays at a samosa stall. The shopkeeper's phone is off, and the money lands in a bank in the sky.">
 
-## Set up, once
+Reelwright is for people who explain things: developers, teachers and anyone who makes short videos in Hinglish. You write what the characters say and what appears on screen in one text file. Reelwright speaks the lines, times the animation to the voice and makes a 1080x1920 video that is ready to post.
+
+- **Free.** Every tool it uses is free. There is no account, API key, watermark or usage limit.
+- **On your own computer.** After a one-time setup, your scripts and voice recordings stay on your machine.
+- **No editing.** The voice decides the timing. Change a line, render again, and the animation moves with it.
+- **Five looks.** Use one for the whole reel, or mix them scene by scene.
+- **Open source.** The code is MIT, so you can change it and use it for paid work. The voice has [its own terms](#licence).
+
+Version 0.5. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
+
+**On this page:** [Quick start](#quick-start) · [Your first reel](#your-first-reel) · [Styles](#styles) · [Scenes](#scenes) · [Timing](#timing) · [Voices](#voices) · [Sound effects](#sound-effects) · [Commands](#commands) · [Use it with Claude Code](#use-it-with-claude-code) · [Problems](#problems) · [How it works](#how-it-works) · [Contributing](#contributing) · [Licence](#licence)
+
+## Quick start
+
+You need Node.js 22.19 or newer, Python 3.10 to 3.14, FFmpeg, and about 1 GB of free disk space.
 
 On a Mac with [Homebrew](https://brew.sh):
 
     brew install node ffmpeg python@3.13
+
+On Linux, install the same three with your package manager. On Debian and Ubuntu, Python also needs the `python3-venv` package.
+
+Then, on either:
+
+    git clone https://github.com/Divyansh-007/reelwright.git
+    cd reelwright
     npm install
     npm run reel -- setup
+    npm run reel -- render examples/lost-phone.json
 
-Setup downloads the voice (about 130 MB) and a browser to draw the frames if you have none. Apart from the browser, everything stays inside this folder.
+Setup runs once. It downloads the voice (about 130 MB) and, if you have none, a browser to draw the frames.
 
-## Make a reel
+The finished video and its cover appear in `out/`. If the reel has a caption, that is saved there too.
 
-    npm run reel -- render examples/stale-cache.json
+### Examples to try
 
-The video, cover and caption appear in `out/`.
-
-| Command | What it does |
+| File | Shows |
 | --- | --- |
-| `npm run reel -- check <file>` | Makes the voice and looks for mistakes |
-| `npm run reel -- stills <file> --at 2,9.5` | Saves test pictures at those seconds |
-| `npm run reel -- preview <file>` | Opens a live preview |
-| `npm run reel -- render <file>` | Makes the video |
-| `npm run reel -- say "App ने retry किया।" --voice 8` | Speaks one line, to test how it sounds |
+| `examples/stale-cache.json` | A full explainer: why an app shows an old price. Works in every style |
+| `examples/lost-phone.json` | The acted story in the picture above |
+| `examples/skits.json` | The two other acted stories: a plane and a phone call |
+| `examples/put-or-patch.json` | A side-by-side comparison in the notebook style |
 
-To make your own, copy the example into a folder named `reels/`, change the text and render it. Git ignores `reels/`, so your scripts stay private. You can also open this folder in Claude Code and describe the reel you want. `CLAUDE.md` explains the format.
+## Your first reel
+
+Make a folder named `reels/` and save this in it as `my-reel.json`. Git ignores that folder, so your scripts stay private.
+
+```json
+{
+  "handle": "@yourpage",
+  "style": "big",
+  "caption": "Password bhool gaye? Koi baat nahi.",
+  "scenes": [
+    {
+      "type": "hook",
+      "line1": "Password bhool gaye?",
+      "line2": "Site ko nahi pata!",
+      "alerts": [{"at": -20, "from": "Login page", "big": "Reset karo", "small": "purana nahi dikhega"}],
+      "voice": [
+        {"who": "senior", "say": "Password भूल गए?"},
+        {"who": "senior", "say": "Site को भी नहीं पता!"}
+      ]
+    },
+    {
+      "type": "punch",
+      "lead": "Isko kehte hain",
+      "term": "Hashing",
+      "lines": ["Asli password", "save hi nahi hota"],
+      "linesAt": "v1",
+      "cta": "Follow karo",
+      "ctaAt": "v2",
+      "voice": [
+        {"who": "senior", "say": "इसको कहते हैं, hashing।"},
+        {"who": "senior", "say": "असली password save ही नहीं होता।"},
+        {"who": "senior", "say": "Follow करो।"}
+      ]
+    }
+  ]
+}
+```
+
+Then check it, look at a few frames, and make the video:
+
+    npm run reel -- check reels/my-reel.json
+    npm run reel -- stills reels/my-reel.json --at 1,4
+    npm run reel -- render reels/my-reel.json
+
+These settings go at the top of the file, beside `scenes`:
+
+| Setting | What it does |
+| --- | --- |
+| `style` | The look of the whole reel. `chalk` if you leave it out |
+| `handle` | Your page name, shown in every scene |
+| `headline` | The line that stays on top in the notebook style |
+| `caption` | Saved as a text file, ready to paste into Instagram |
+| `cover` | Which frame becomes the cover. There are 30 frames in a second, so 60 is two seconds in |
+| `voices` | Changes who sounds like what. See [Voices](#voices) |
+| `sayAs` | Fixes how a word is spoken, in this reel only |
+
+A shape that works is hook, question, what goes wrong, how it is fixed, then the name of the idea and one ask. Aim for 20 to 35 seconds. The limit is 45.
 
 ## Styles
 
-| Name | Look |
-| --- | --- |
-| `chalk` | Hand-drawn chalkboard with faces. The default |
-| `code` | Dark code editor, with review comments and a debugger |
-| `big` | Poster type that fills the screen, on bright colours |
-| `cartoon` | Drawn people and places. They talk, react and send each other money and letters |
-| `notebook` | Exercise book page. The headline stays on top, a diagram fills in step by step, and two people talk below with captions |
+![The same opening scene in five styles: chalk, code, big, cartoon and notebook](docs/styles.jpg)
 
-Put `"style": "code"` at the top of a reel, or inside one scene to mix looks. The same script works in every style, so you can compare them:
+From left to right:
+
+| Name | Look | Good for |
+| --- | --- | --- |
+| `chalk` | Hand-drawn chalkboard with simple faces | A classroom feel |
+| `code` | Dark code editor, with review comments and a debugger | Developer topics |
+| `big` | Poster type that fills the screen, on bright colours | Short, punchy points |
+| `cartoon` | Drawn people and places. They talk, react and send each other money and letters | Everyday stories |
+| `notebook` | Exercise book page. The headline stays on top, a diagram fills in step by step, and people talk below with captions | Explaining step by step |
+
+The same script works in all five, so you can compare them without changing the file:
 
     npm run reel -- render examples/stale-cache.json --style big
 
-The cartoon style also has a `skit` scene, a short acted story, set at a stall or in a plane. Try it:
+To mix looks, put `"style"` inside a scene. For example, open with a cartoon and explain in the notebook. Scenes marked with one style below work only in that style.
 
-    npm run reel -- render examples/lost-phone.json
+## Scenes
 
-The notebook style also has a `compare` scene, for two things side by side:
+![Five notebook scenes: hook, talk, flow, punch and compare](docs/scenes.jpg)
 
-    npm run reel -- render examples/put-or-patch.json
+| Type | What happens | Main fields |
+| --- | --- | --- |
+| `hook` | Two lines and up to two alerts that stop the scroll | `line1`, `line2`, `alerts` |
+| `talk` | A question, a wrong answer and a stamp on it | `question`, `answer`, `answerAt`, `stamp` |
+| `flow` | Messages travel between two or three things, such as an app and a server | `nodes`, `messages`, `notes`, `counter` |
+| `punch` | The name of the idea, the lesson and one ask | `lead`, `term`, `lines`, `linesAt`, `cta`, `ctaAt` |
+| `compare` | Two things side by side, one row at a time. Notebook only | `left`, `right`, `rows` |
+| `skit` | A short acted story. Cartoon only | `set`, and the fields below |
 
-Any scene can play sound effects: `"sfx": [{"at": "v1", "sound": "ding"}]`.
+A skit happens in one of three places:
+
+![Three cartoon skits: a samosa stall, two people in a plane, and a mother calling a phone that is switched off](docs/skits.jpg)
+
+| `set` | Story | Fields |
+| --- | --- | --- |
+| `stall` | A customer pays, the shopkeeper's phone is off, and the money reaches the bank. Used if you leave `set` out | `amount`, `paidAt`, `sign`, `bank`, `phoneOffAt`, `shockAt`, `bankAt` |
+| `plane` | Someone logs in while their phone is in airplane mode | `code`, `codeAt`, `loginAt`, `app` |
+| `call` | A mother calls a phone that is switched off, and its owner wonders how the network knew | `message`, `askAt` |
+
+[CLAUDE.md](CLAUDE.md) lists every field, and the examples show them in use.
+
+## Timing
+
+You never need to count seconds. Any field named `at`, or ending in `At`, can point to a spoken line:
+
+- `"v0"` is when the first line of that scene starts, and `"v1"` is the second.
+- `"v1+15"` is 15 frames after that, which is half a second.
+- A plain number counts frames from the start of the scene.
+
+Add `"pause": 14` to a voice line for a gap before it, and `"hold": 20` to a scene to keep it on screen a little longer.
 
 ## Voices
 
-There are ten voices, numbered 1 to 10. The defaults are 8 for the senior, 5 for the junior and 2 for the interviewer. Change them in a reel like this:
+Each voice line says who is speaking and what they say:
 
-    "voices": {"senior": {"voice": 8, "speed": 1.12}}
+    {"who": "junior", "say": "Refund कर दो!", "show": "Refund kar do!"}
 
-- **A word sounds wrong:** add it to `src/lexicon.json` with a spelling the voice reads correctly, or put `"sayAs": {"cache": "कैश"}` in the reel.
-- **Your own voice:** record a line and use `"audio": "my-line.wav"` in place of `"say"`. The path starts from the reel's folder.
+- **`who`** is `senior`, `junior`, `interviewer` or `vendor`.
+- **`say`** is what you hear. Write Hindi words in Devanagari and English words in English letters, because the voice reads them better that way.
+- **`show`** is the caption, in Roman letters. The notebook style and the skits use it.
+- **`speed`** and **`pause`** are optional. `"speed": 0.95` suits an explanation.
+
+There are ten voices, numbered 1 to 10. The senior and the vendor use 8, the junior 5 and the interviewer 2. To hear another one:
+
+    npm run reel -- say "App ने retry किया।" --voice 3
+
+That saves `out/say.wav`. To use it in a reel, add this at the top of the file:
+
+    "voices": {"junior": {"voice": 3, "speed": 1.05}}
+
+**If a word sounds wrong,** try other spellings with `say`. Then add the best one to `src/lexicon.json` to fix it everywhere, or put `"sayAs": {"cache": "कैश"}` in one reel.
+
+**To use your own voice,** record a line and write `"audio": "my-line.wav"` in place of `"say"`. The path starts from the reel's folder.
+
+## Sound effects
+
+Any scene can play `coin`, `ding`, `pop`, `whoosh` or `wrong`:
+
+    "sfx": [{"at": "v1", "sound": "ding", "volume": 0.25}]
+
+`volume` is optional.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run reel -- setup` | Installs the voice and the browser, once |
+| `npm run reel -- check <file>` | Makes the voice and looks for mistakes, such as text that is too long |
+| `npm run reel -- stills <file> --at 2,9.5` | Saves test pictures at those seconds |
+| `npm run reel -- preview <file>` | Opens a live preview. It keeps running, and prints how to stop it |
+| `npm run reel -- render <file>` | Makes the video, cover and caption |
+| `npm run reel -- say "..." --voice 8` | Speaks one line, to test how it sounds |
+
+Add `--style <name>` to `check`, `stills`, `preview` or `render` to try another look.
+
+## Use it with Claude Code
+
+You don't have to write the file by hand. Open this folder in [Claude Code](https://claude.com/claude-code) and describe the reel, for example: "Make a 30 second reel on why OTPs expire. Open with a cartoon, then use the notebook style." [CLAUDE.md](CLAUDE.md) teaches it the format and the rules. Claude Code is a separate product with its own pricing, and Reelwright works fully without it.
+
+Check the facts in any script before you post it, whoever wrote it.
 
 ## Before you post
 
 - Turn on Instagram's AI label if you use the synthetic voice.
 - Add music inside Instagram, low enough to keep the voice clear.
+- Watch it once on a phone. Text is kept away from Instagram's own buttons, but it is worth a look.
+
+## Problems
+
+| You see | Do this |
+| --- | --- |
+| "The voice is not installed yet" | Run `npm run reel -- setup` |
+| "FFmpeg is missing" or "Python 3.10 or newer is missing" | Install it as in [Quick start](#quick-start), then run setup again |
+| "Fix these first" | The lines below it name the scene and what is wrong |
+| A word is unclear | Lower `speed` on that line, or respell the word. See [Voices](#voices) |
+
+For anything else, [open an issue](https://github.com/Divyansh-007/reelwright/issues) with the full message and your reel file.
+
+## How it works
+
+1. **Check.** The script is checked for missing fields, long text and unknown names.
+2. **Speak.** [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) speaks each line on your computer. Lines you haven't changed are reused.
+3. **Time.** The length of each spoken line sets when everything moves.
+4. **Draw.** Each frame is drawn with code from its frame number, so the same script gives the same pictures.
+5. **Render.** [HyperFrames](https://github.com/heygen-com/hyperframes) and FFmpeg turn the frames and sound into a video.
+
+| Path | What is there |
+| --- | --- |
+| `examples/` | Reels to learn from and copy |
+| `reels/` | Your own reels. Ignored by Git |
+| `out/` | Finished videos, covers, captions and test pictures. Ignored by Git |
+| `src/styles/` | One file for each look, plus the cartoon people, places and props |
+| `src/lexicon.json` | How to say words the voice gets wrong |
+| `src/check.mjs` | The rules a script must pass |
+| `test/` | Tests. Run them with `npm test` |
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome. Good places to start:
+
+- a better spelling for a word the voice gets wrong, in `src/lexicon.json`
+- a new person, place or prop, in `src/styles/cartoon-parts.js`
+- a new style, as one file in `src/styles/`
+
+Please run `npm test`, attach a still of anything you drew, and update this page if you changed how something works. New fonts, sounds and artwork need a licence that lets everyone reuse them.
 
 ## Licence
 
-The code is MIT. The voice and other tools have their own licences: see [THIRD_PARTY.md](THIRD_PARTY.md).
+The code is [MIT](LICENSE). The voice and other tools have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). The one to know about is the voice: it can be used commercially, but not for some things, such as impersonating someone without their consent.

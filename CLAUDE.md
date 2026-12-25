@@ -6,9 +6,10 @@ One reel is one JSON file. Write JSON first. Change `src/` only when a reel need
 - `hook`: line1, line2, up to 2 alerts {at, from, big, small, tone?}. The second alert is bad news unless it has `tone: "good"`. It must be readable on frame 0, so give the first alert `at: -20`.
 - `talk`: question, answer, answerAt, stamp {at, big, small}.
 - `flow`: 2 or 3 nodes, up to 7 messages {at, from, to, text, tone, lost}, notes {at, text, tone}, counter {at, text, tone}. The same `from` and `to` draws a box on that node. `lost: true` draws a broken arrow.
-- `punch`: lead, term, lines, linesAt, cta, ctaAt.
+- `punch`: lead, term, lines, linesAt, cta, ctaAt. In the notebook style the last line is red; `linesTone` changes that.
 - `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Each voice line can have `show`, its caption, and `tone`. Leave out phoneOffAt, shockAt or bankAt to skip that part.
 - `skit` with `"set": "plane"`: someone logs in with airplane mode on. code, codeAt, loginAt, app. The default set is `stall`.
+- `skit` with `"set": "call"`: Mummy calls a phone that is switched off. message, which she hears, and askAt, when its owner looks up puzzled.
 - `compare`, notebook only: left, right, up to 4 rows {at, label, left, right, leftTone, rightTone}.
 - tone: plain, warn, bad, good.
 - Any scene can have `sfx`: a list of {at, sound, volume?}. Sounds: coin, ding, pop, whoosh, wrong.
@@ -18,7 +19,7 @@ A shape that works: hook > talk > flow showing the failure > flow showing the fi
 ## Styles
 - `"style"`: chalk (default), code, big, cartoon or notebook. Set it on the reel, or on a scene to mix. `--style` tries a whole reel in one look.
 - Each style is one file in `src/styles/` that draws all four scene types, and is listed in `src/draw.js` and `src/check.mjs`. Text sizes come from `fit`, so check long text with `stills`.
-- In the cartoon style, a flow draws each node as a prop, guessed from its name. Override with `icons`: bank, phone, qr, office, server, database, box, shop. A message with `coin: true` sends money instead of a letter, so use it only where money really moves.
+- In the cartoon style, a flow draws each node as a prop, guessed from its name. Override with `icons`: bank, phone, qr, office, server, database, box, shop, tower. A message with `coin: true` sends money instead of a letter, so use it only where money really moves.
 - The notebook style shows the reel's `headline` on every talk, flow and compare scene, unless the scene has its own. Give each voice line a `show`: it becomes the captions. In its flows, a box on a node adds a row to that card, and `row` (from 0) replaces a row instead. It takes up to 12 messages.
 - People, places and props for cartoons are in `src/styles/cartoon-parts.js`. Add new ones there so every reel can use them.
 - A new font also goes in `FONTS` in `src/project.mjs` and in `src/stage.js`. It must have the ₹ sign and an open licence.
@@ -32,6 +33,7 @@ A shape that works: hook > talk > flow showing the failure > flow showing the fi
 - A word sounds wrong: test spellings with `say`, then add the best one to `src/lexicon.json`.
 
 ## Rules
+- Update `README.md` in the same commit as any change a user would notice: a style, scene, field, sound, command, example or requirement. Replace the pictures in `docs/` if the look changed.
 - On-screen text is Hinglish in Roman script, short and spoken.
 - The technical content must be correct. Never invent numbers or claims about the creator's own work.
 - Keep text between y 230 and 1440. Below y 900 keep the right 230 px clear, because Instagram's buttons sit there.

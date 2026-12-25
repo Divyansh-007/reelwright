@@ -20,7 +20,7 @@ const hook = (s, f) => {
   return `${fill(bg)}<div style="position:absolute;inset:0;transform:translateX(${s.alerts.length > 1 ? shakeAt(f, worst.at) : 0}px)">
   <div style="position:absolute;left:70px;top:235px">${block(s.line1, {w: 940, h: 130, max: 112}, on(bg))}</div>
   <div style="position:absolute;left:70px;top:370px">${block(s.line2, {w: 940, h: 540, max: 250}, on(bg))}</div>
-  ${s.alerts.map((m, i) => slam(f, m.at, `${box(70, 930 + i * 252, 770, 234)};background:${C.ink}`, `<div style="position:absolute;left:34px;top:20px">${block(m.big, {w: 400, h: 200, max: 150}, i ? C.white : C.yellow, `line-height:194px`)}</div>
+  ${s.alerts.map((m, i) => slam(f, m.at, `${box(70, 930 + i * 252, 770, 234)};background:${C.ink}`, `<div style="${box(34, 0, 400, 234)};display:flex;flex-direction:column;justify-content:center">${block(m.big, {w: 400, h: 200, max: 150}, i ? C.white : C.yellow)}</div>
     <div style="${box(450, 0, 300, 234)};display:flex;flex-direction:column;justify-content:center">${block(m.from, {w: 290, h: 60, max: 48}, C.yellow)}${block(m.small, {w: 290, h: 130, max: 54}, C.white)}</div>`)).join('')}</div>`;
 };
 

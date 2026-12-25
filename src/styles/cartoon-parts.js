@@ -29,7 +29,7 @@ const arm = (s, h, bend, sleeve, skin) => {
   const dx = h[0] - s[0], dy = h[1] - s[1], L = Math.hypot(dx, dy) || 1, e = [(s[0] + h[0]) / 2 - dy / L * bend, (s[1] + h[1]) / 2 + dx / L * bend];
   const q = (t) => [0, 1].map((k) => (1 - t) ** 2 * s[k] + 2 * t * (1 - t) * e[k] + t * t * h[k]);
   const all = `M${s} Q${e} ${h}`, half = `M${s} Q${mix(s, e, .45)} ${q(.45)}`, l = (d, c, w, cap = 'round') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}"/>`;
-  return l(all, O, 50) + l(all, skin, 32) + l(half, O, 64, 'butt') + l(half, sleeve, 46, 'butt') + `<circle cx="${h[0]}" cy="${h[1]}" r="31" fill="${skin}" stroke="${O}" stroke-width="9"/>`;
+  return l(all, O, 50) + l(all, skin, 32) + l(half, O, 64, 'butt') + `<circle cx="${s[0]}" cy="${s[1]}" r="32" fill="${O}"/><circle cx="${s[0]}" cy="${s[1]}" r="23" fill="${sleeve}"/>` + l(half, sleeve, 46, 'butt') + `<circle cx="${h[0]}" cy="${h[1]}" r="31" fill="${skin}" stroke="${O}" stroke-width="9"/>`;
 };
 
 const glasses = (t) => `<g fill="#fff" fill-opacity=".12" stroke="${O}" stroke-width="8"><rect x="${t - 82}" y="-52" width="74" height="70" rx="22"/><rect x="${t + 8}" y="-52" width="74" height="70" rx="22"/><path d="M${t - 8} -24 h16"/></g>`;
@@ -45,6 +45,11 @@ const LOOKS = {
     body: () => p('M-92 12 Q-60 2 -38 4 L-16 340 H-100 L-112 60Z', '#23795c') + p('M92 12 Q60 2 38 4 L16 340 H100 L112 60Z', '#23795c') + [90, 160, 230].map((y) => `<circle cx="0" cy="${y}" r="7" fill="${O}"/>`).join(''),
     under: (t) => p(`M-123 10 C-112 40 -96 48 ${t * .5 - 62} 44 Q${t * .8} 26 ${t * .5 + 62} 44 C96 48 112 40 123 10 C122 96 74 148 0 150 C-74 148 -122 96 -123 10Z`, '#3a3338', 8) + plain(`M${t - 42} 70 Q${t} 56 ${t + 42} 70 Q${t + 34} 104 ${t} 106 Q${t - 34} 104 ${t - 42} 70Z`, '#bd7a48'),
     hat: () => p('M-130 -16 C-146 -110 -96 -190 10 -186 C104 -184 146 -110 128 -16 C120 -50 114 -74 98 -92 C50 -128 -30 -104 -84 -112 C-108 -84 -122 -56 -130 -16Z', '#3a3338') + line('M-40 -150 q40 -18 84 -4', '#8d868c'), over: glasses},
+  mummy: {skin: '#c98148', shade: '#9a5a2c', neck: '#b9753f', hair: '#2b1d1f', top: '#c2334d', dark: '#8f1f38', seed: 52,
+    behind: () => `<circle cx="-112" cy="-112" r="62" fill="#2b1d1f" stroke="${O}" stroke-width="9"/>` + line('M-146 -134 q28 -26 62 -6', '#8d868c', 6) + p('M-136 -30 C-148 -150 -70 -184 0 -184 C80 -184 146 -150 136 -30 C142 40 128 84 104 104 H-104 C-128 84 -142 40 -136 -30Z', '#2b1d1f'),
+    body: () => p('M-120 64 Q-104 10 -56 2 Q-10 120 112 214 L108 350 H-108Z', '#f0a22e') + line('M-56 2 Q-10 120 112 214', '#8f1f38', 20) + line('M-56 2 Q-10 120 112 214', '#ffe08a', 7) + [[-70, 130], [-30, 210], [-78, 250], [30, 270], [-20, 310], [76, 312]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#c2334d"/>`).join(''),
+    hat: () => p('M-130 -14 C-142 -112 -88 -184 0 -184 C88 -184 142 -112 130 -14 C120 -74 74 -118 0 -134 C-74 -118 -120 -74 -130 -14Z', '#2b1d1f') + line('M8 -178 Q44 -160 70 -128', '#8d868c', 7) + '<circle cx="-132" cy="40" r="11" fill="#ffc531" stroke="#1c120d" stroke-width="5"/><circle cx="132" cy="40" r="11" fill="#ffc531" stroke="#1c120d" stroke-width="5"/>',
+    over: (t) => `<circle cx="${t}" cy="-62" r="11" fill="#d6322c" stroke="${O}" stroke-width="4"/>`},
   interviewer: {skin: '#d99c68', shade: '#ad6f41', neck: '#c4864f', hair: '#1d1420', top: '#8c2f5e', dark: '#661f43', seed: 27,
     behind: () => p('M-140 -40 C-150 -170 -70 -190 0 -190 C80 -190 150 -160 142 -30 C150 70 150 130 124 176 H-124 C-150 130 -150 60 -140 -40Z', '#1d1420'),
     body: () => p('M-40 0 L0 120 L40 0Z', '#fff', 7) + p('M-40 -2 L-66 60 L-4 170Z', '#a63a70', 7) + p('M40 -2 L66 60 L4 170Z', '#a63a70', 7),
@@ -76,6 +81,8 @@ export const person = (f, {who, x, y, s = 1, left = [-150, 250], right = [150, 2
     ${at(0, bob - 150, head(f, k, face), 1, tilt + (face.talk ? sin(f * .5) * 2 : 0))}<g transform="translate(0 ${bob * .4})">${front ? hold + r : ''}</g>`, s);
 };
 
+// The back of a phone, for someone who holds it to their ear.
+export const phoneBack = (x, y, r) => at(x, y, `<rect x="-44" y="-86" width="88" height="172" rx="18" fill="#4b7bec" stroke="${O}" stroke-width="9"/><rect x="-30" y="-72" width="34" height="42" rx="10" fill="#23262e"/><circle cx="-13" cy="-58" r="7" fill="#9fc0ff"/>`, 1, r);
 // state: scan, paid, bad or dead.
 export const phone = (f, x, y, r, state) => at(x, y, state === 'dead'
   ? `<rect x="-54" y="-96" width="108" height="190" rx="18" fill="#2b2e36" stroke="${O}" stroke-width="9"/><rect x="-42" y="-78" width="84" height="154" rx="6" fill="#0c0d10"/><rect x="-26" y="-20" width="46" height="28" rx="5" fill="none" stroke="#ff4b3e" stroke-width="6"/><rect x="22" y="-12" width="6" height="12" fill="#ff4b3e"/><rect x="-20" y="-14" width="9" height="16" fill="#ff4b3e" opacity="${f % 16 < 9 ? 1 : .15}"/><path d="M-30 -66 L-6 -66 L-30 40Z" fill="#fff" opacity=".12"/>`
@@ -99,9 +106,10 @@ export const props = {
   server: (f) => p('M-96 0 V-280 H96 V0Z', '#39415a') + [-256, -170, -84].map((y, i) => p(`M-76 ${y} h152 v62 h-152Z`, '#59648a', 7) + [0, 1, 2].map((j) => `<circle cx="${-50 + j * 28}" cy="${y + 31}" r="8" fill="${(Math.floor(f / 7) + i + j) % 3 ? '#5fe0a0' : '#24513f'}"/>`).join('') + line(`M36 ${y + 31} h24`, O, 7)).join(''),
   database: () => p('M-104 -230 V-36 C-104 12 104 12 104 -36 V-230Z', '#e0784a') + line('M-104 -166 C-104 -120 104 -120 104 -166 M-104 -100 C-104 -54 104 -54 104 -100') + '<ellipse cx="0" cy="-230" rx="104" ry="42" fill="#f5a06f" stroke="#1c120d" stroke-width="9"/>',
   box: () => p('M-116 0 V-180 H116 V0Z', '#d99a55') + plain('M56 -176 H112 V-4 H56Z', '#b67a3a') + p('M-116 -180 L-156 -236 H-30 L0 -180Z', '#edb877') + p('M116 -180 L156 -236 H30 L0 -180Z', '#edb877') + line('M-60 -60 h70', O, 9) + line('M-60 -90 h40', O, 9),
+  tower: (f) => line('M-70 0 L-12 -236 M70 0 L12 -236 M-56 -58 H56 M-42 -116 H42 M-28 -174 H28 M-56 -58 L42 -116 M56 -58 L-42 -116 M-42 -116 L28 -174 M42 -116 L-28 -174', O, 20) + line('M-70 0 L-12 -236 M70 0 L12 -236 M-56 -58 H56 M-42 -116 H42 M-28 -174 H28 M-56 -58 L42 -116 M56 -58 L-42 -116 M-42 -116 L28 -174 M42 -116 L-28 -174', '#e9edf5', 9) + `<circle cx="0" cy="-250" r="20" fill="#ff4b3e" stroke="${O}" stroke-width="8"/>` + [0, 1].map((i) => f % 30 < i * 8 ? '' : line(`M${-44 - i * 32} ${-282 - i * 16} q-26 32 0 ${64 + i * 32} M${44 + i * 32} ${-282 - i * 16} q26 32 0 ${64 + i * 32}`, '#4b7bec', 10)).join(''),
   shop: () => p('M-124 0 V-200 H124 V0Z', '#1f7f78') + p('M-96 -30 V-140 H8 V-30Z', '#ffe6a3', 7) + p('M34 0 V-140 H96 V0Z', '#7a4326', 7) + [0, 1, 2, 3, 4, 5].map((i) => p(`M${-138 + i * 46} -270 h46 v66 q-23 34 -46 0Z`, i % 2 ? '#fff3da' : '#d6322c', 7)).join(''),
 };
-const guess = [[/qr|scan/i, 'qr'], [/bank|a\/c|account/i, 'bank'], [/shop|dukan|stall|store/i, 'shop'], [/cache|queue|box/i, 'box'], [/^db$|data|sql/i, 'database'], [/app|phone|tum|tu\b|user|client|browser|mobile/i, 'phone'], [/npci|visa|gateway|company|office/i, 'office']];
+const guess = [[/network|tower|signal/i, 'tower'], [/qr|scan/i, 'qr'], [/bank|a\/c|account/i, 'bank'], [/shop|dukan|stall|store/i, 'shop'], [/cache|queue|box/i, 'box'], [/^db$|data|sql/i, 'database'], [/app|phone|tum|tu\b|user|client|browser|mobile/i, 'phone'], [/npci|visa|gateway|company|office/i, 'office']];
 export const propFor = (name) => guess.find(([r]) => r.test(name))?.[1] ?? 'server';
 
 export const defs = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1246"/><stop offset=".45" stop-color="#3a2470"/><stop offset=".66" stop-color="#b4487a"/><stop offset=".82" stop-color="#ff9a5a"/></linearGradient>
@@ -127,6 +135,12 @@ export const cabin = {
   behind: (f) => `<rect width="1080" height="1920" fill="#dfe6f2"/>${p('M-20 -20 H1100 V250 Q540 330 -20 250Z', '#b9c6dc')}${line('M-20 300 Q540 380 1100 300', '#f7faff', 14)}${[200, 700].map((x, i) => `<clipPath id="pane${i}"><rect x="${x}" y="600" width="190" height="260" rx="86"/></clipPath><g clip-path="url(#pane${i})"><rect x="${x}" y="600" width="190" height="260" fill="#6cb8f2"/>${[0, 1, 2].map((k) => at(x + 420 - (f * 2.2 + k * 230 + i * 90) % 690, 700 + k * 60, '<path d="M-90 26 q-20 -34 16 -40 q12 -34 50 -22 q32 -30 64 4 q44 -6 44 28 q24 20 0 30Z" fill="#fff"/>')).join('')}</g><rect x="${x}" y="600" width="190" height="260" rx="86" fill="none" stroke="#1c120d" stroke-width="20"/><rect x="${x}" y="600" width="190" height="260" rx="86" fill="none" stroke="#fff" stroke-width="8"/>`).join('')}
     ${[290, 790].map((x) => p(`M${x - 190} 1960 V1010 Q${x - 190} 860 ${x - 60} 850 H${x + 60} Q${x + 190} 860 ${x + 190} 1010 V1960Z`, '#2f5fb3') + p(`M${x - 130} 1000 Q${x - 130} 880 ${x - 40} 880 H${x + 40} Q${x + 130} 880 ${x + 130} 1000Z`, '#f3f6fb')).join('')}`,
   front: (f, ok) => `${p('M-20 1500 H1100 V1570 H-20Z', '#c9d3e4')}${p('M-20 1570 H1100 V1960 H-20Z', '#24488a')}${line('M540 1575 V1960', O, 9)}${at(330, 1500, `${p('M-170 0 L-150 -200 H150 L170 0Z', '#8d99b0')}${p('M-200 0 H200 V22 H-200Z', '#6f7b93')}${words('Wi-Fi ON', {x: 0, y: -62, w: 230, h: 60, max: 54, color: ok ? '#5fe0a0' : '#fff', stroke: 9})}${[22, 44].map((r) => line(`M${-r} ${-112 - r * .4} Q0 ${-112 - r * 1.25} ${r} ${-112 - r * .4}`, '#fff', 9)).join('')}<circle cx="0" cy="-110" r="8" fill="#fff"/>`)}`,
+};
+// Two homes on one call, split down the middle: warm on the left, evening on the right.
+export const call = {
+  left: () => `<rect width="1080" height="1920" fill="#f4bd72"/>${[60, 180, 300, 420].map((x) => plain(`M${x} 0 h48 V1500 h-48Z`, '#efb060')).join('')}${p('M-40 1130 Q-40 1060 40 1060 H560 V1500 H-40Z', '#2f8f6b')}${line('M250 1066 V1500', '#23795c', 9)}`,
+  right: (f) => `<rect x="540" width="540" height="1920" fill="#2f4a86"/>${p('M610 610 H1010 V900 H610Z', '#141f4a', 12)}<circle cx="930" cy="690" r="34" fill="#ffe9a8"/>${stars(f, 640, 200, 10).replace(/cx="(-?\d+)"/g, (_, x) => `cx="${640 + (abs(x) * 7) % 330}"`)}${line('M810 616 V894', '#e9dcc4', 12)}${p('M560 1110 H1100 V1500 H560Z', '#5a67c9')}${p('M600 1070 h180 q30 0 30 40 v50 h-240 v-50 q0 -40 30 -40Z', '#f3f6fb')}`,
+  front: () => `${p('M-20 1500 H540 V1960 H-20Z', '#a8472f')}${p('M540 1500 H1100 V1960 H540Z', '#22376b')}${line('M548 -20 L528 380 L556 760 L526 1140 L554 1520 L532 1960', O, 34)}${line('M548 -20 L528 380 L556 760 L526 1140 L554 1520 L532 1960', '#fff', 16)}`,
 };
 // An enlarged phone that shows a login code, with airplane mode on and the seconds running down.
 export const codePhone = (f, code, app) => {

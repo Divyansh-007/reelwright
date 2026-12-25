@@ -2,6 +2,7 @@
  "handle": "",
  "cover": 65,
  "style": "chalk",
+ "headline": "Price badla, purana kyun dikha?",
  "caption": "Price badal diya, phir bhi customer ko purana dikha. Galti database ki nahi, cache ki thi.\n\nData badle toh cache ki purani entry hatao. Agli request naya data le aayegi.\n\n#systemdesign #backenddeveloper #caching",
  "scenes": [
   {
@@ -25,11 +26,13 @@
    "voice": [
     {
      "who": "senior",
-     "say": "Price बदल दिया।"
+     "say": "Price बदल दिया।",
+     "show": "Price badal diya."
     },
     {
      "who": "senior",
-     "say": "फिर भी पुराना ही दिखा!"
+     "say": "फिर भी पुराना ही दिखा!",
+     "show": "Phir bhi purana hi dikha!"
     }
    ]
   },
@@ -46,17 +49,20 @@
    "voice": [
     {
      "who": "interviewer",
-     "say": "Price बदला, पर app में पुराना दिख रहा है। क्यों?"
+     "say": "Price बदला, पर app में पुराना दिख रहा है। क्यों?",
+     "show": "Price badla, par app mein purana dikh raha hai. Kyun?"
     },
     {
      "who": "junior",
      "say": "Server restart करो!",
-     "pause": 4
+     "pause": 4,
+     "show": "Server restart karo!"
     },
     {
      "who": "senior",
      "say": "गलत! कल फिर पुराना दिखेगा।",
-     "pause": 4
+     "pause": 4,
+     "show": "Galat! Kal phir purana dikhega."
     }
    ]
   },
@@ -113,15 +119,18 @@
    "voice": [
     {
      "who": "senior",
-     "say": "Server में नया price save हुआ।"
+     "say": "Server में नया price save हुआ।",
+     "show": "Server mein naya price save hua."
     },
     {
      "who": "senior",
-     "say": "App ने cache से पूछा।"
+     "say": "App ने cache से पूछा।",
+     "show": "App ne cache se poocha."
     },
     {
      "who": "senior",
-     "say": "लेकिन cache में पुराना ही था।"
+     "say": "लेकिन cache में पुराना ही था।",
+     "show": "Lekin cache mein purana hi tha."
     }
    ],
    "hold": 12
@@ -195,19 +204,22 @@
     {
      "who": "senior",
      "say": "Price बदलते ही, server cache से पुराना price हटाए।",
-     "speed": 0.95
+     "speed": 0.95,
+     "show": "Price badalte hi, server cache se purana price hataye."
     },
     {
      "who": "senior",
      "say": "अब app पूछेगा, तो cache खाली मिलेगा।",
      "speed": 0.95,
-     "pause": 14
+     "pause": 14,
+     "show": "Ab app poochega, toh cache khaali milega."
     },
     {
      "who": "senior",
      "say": "और server नया price देगा।",
      "speed": 0.95,
-     "pause": 14
+     "pause": 14,
+     "show": "Aur server naya price dega."
     }
    ],
    "hold": 20
@@ -227,17 +239,20 @@
     {
      "who": "senior",
      "say": "इसको कहते हैं, cache invalidation।",
-     "speed": 0.92
+     "speed": 0.92,
+     "show": "Isko kehte hain, cache invalidation."
     },
     {
      "who": "senior",
      "say": "Data बदला, तो cache भी हटाओ।",
-     "pause": 8
+     "pause": 8,
+     "show": "Data badla, toh cache bhi hatao."
     },
     {
      "who": "senior",
      "say": "Save कर लो, काम आएगा।",
-     "pause": 8
+     "pause": 8,
+     "show": "Save kar lo, kaam aayega."
     }
    ],
    "hold": 14

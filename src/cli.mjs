@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {buildProject, load, root, speak, ReelError} from './project.mjs';
+import {styleNames} from './check.mjs';
 import {hyperframes} from './hyperframes.mjs';
 import {FPS, totalFrames} from './timing.mjs';
 
@@ -16,7 +17,7 @@ const HELP = `Usage: npm run reel -- <command>
   render <reel.json>         make the video, cover and caption in out/
   say "text" [--voice 8]     hear one line, to test how a word sounds
 
-Add --style chalk, code or big to try a reel in another look.
+Add --style with ${styleNames.join(', ')} to try a reel in another look.
 `;
 const {values, positionals: [command, target]} = parseArgs({allowPositionals: true, options: {at: {type: 'string', default: '1'}, voice: {type: 'string', default: '8'}, style: {type: 'string'}, help: {type: 'boolean'}}});
 const out = path.join(root, 'out');

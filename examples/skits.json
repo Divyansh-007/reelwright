@@ -1,0 +1,68 @@
+{
+ "handle": "",
+ "cover": 70,
+ "style": "cartoon",
+ "caption": "",
+ "scenes": [
+  {
+   "type": "skit",
+   "set": "plane",
+   "code": "123 456",
+   "codeAt": 10,
+   "loginAt": "v1",
+   "voice": [
+    {
+     "who": "senior",
+     "say": "Phone में network नहीं है।",
+     "show": "Phone mein network nahi hai",
+     "tone": "warn"
+    },
+    {
+     "who": "junior",
+     "say": "फिर भी login हो गया!",
+     "show": "Phir bhi login ho gaya!",
+     "pause": 8
+    }
+   ],
+   "sfx": [
+    {
+     "at": 10,
+     "sound": "pop"
+    },
+    {
+     "at": "v1",
+     "sound": "ding",
+     "volume": 0.25
+    }
+   ],
+   "hold": 20
+  },
+  {
+   "type": "skit",
+   "set": "call",
+   "message": "Switched off hai",
+   "askAt": "v1",
+   "voice": [
+    {
+     "who": "senior",
+     "say": "Phone बंद है।",
+     "show": "Phone band hai"
+    },
+    {
+     "who": "junior",
+     "say": "ये network को किसने बताया?",
+     "show": "Network ko kisne bataya?",
+     "tone": "warn",
+     "pause": 20
+    }
+   ],
+   "sfx": [
+    {
+     "at": "v1",
+     "sound": "pop"
+    }
+   ],
+   "hold": 20
+  }
+ ]
+}

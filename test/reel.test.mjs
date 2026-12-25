@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import test from 'node:test';
 import {applyTiming, totalFrames} from '../src/timing.mjs';
-import {checkScript, checkTiming, styleNames} from '../src/check.mjs';
+import {checkScript, checkTiming, sceneNames, setNames, soundNames, styleNames} from '../src/check.mjs';
 import {drawFrame, styles} from '../src/draw.js';
 
 const source = JSON.parse(fs.readFileSync(new URL('../examples/stale-cache.json', import.meta.url), 'utf8'));
@@ -67,6 +67,24 @@ test('the plane skit and the comparison draw, and mistakes in them are named', (
   assert.match(checkScript(pair).join(), /missing code.*notebook style/);
   delete pair.scenes[1].rows;
   assert.match(checkScript(pair).join(), /missing rows/);
+});
+test('the call skit draws, and a missing part is named', () => {
+  const skit = {style: 'cartoon', scenes: [{type: 'skit', set: 'call', message: 'Switched off hai', askAt: 'v1', voice: [{who: 'senior', say: 'a', show: 'a'}, {who: 'junior', say: 'b', show: 'b'}]}]};
+  assert.deepEqual(checkScript(skit), []);
+  const reel = applyTiming(skit, skit.scenes[0].voice.map(() => ({file: 'x.wav', sec: 1.4})));
+  assert.deepEqual(checkTiming(reel), []);
+  for (let f = 0; f < totalFrames(reel); f++) assert.doesNotMatch(drawFrame(reel, f), /NaN|undefined|Infinity/, `frame ${f}`);
+  delete skit.scenes[0].message;
+  assert.match(checkScript(skit).join(), /missing message/);
+});
+test('the README covers every style, scene, set, sound and example, and its sample reel works', () => {
+  const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8'), readme = read('../README.md');
+  const examples = fs.readdirSync(new URL('../examples', import.meta.url));
+  for (const name of [...styleNames, ...soundNames, ...sceneNames, ...setNames, ...examples.map((e) => `examples/${e}`)]) assert.ok(readme.includes(`\`${name}\``), `README.md does not mention ${name}`);
+  assert.ok(readme.includes(`Version ${JSON.parse(read('../package.json')).version.replace(/\.0$/, '')}.`), 'README.md has an old version');
+  const samples = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]));
+  assert.equal(samples.length, 1);
+  assert.deepEqual(checkScript(samples[0]), []);
 });
 test('an unknown sound is refused', () => {
   const bad = structuredClone(source);

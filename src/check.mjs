@@ -3,6 +3,9 @@ import {FPS, totalFrames} from './timing.mjs';
 
 const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows']};
 export const soundNames = ['coin', 'ding', 'pop', 'whoosh', 'wrong'];
+const sets = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt'], call: ['message', 'askAt']};
+export const sceneNames = Object.keys(need);
+export const setNames = Object.keys(sets);
 export const styleNames = ['chalk', 'code', 'big', 'cartoon', 'notebook'];
 const people = ['senior', 'junior', 'interviewer', 'vendor'];
 
@@ -25,10 +28,10 @@ export const checkScript = (reel) => {
     if (s.type === 'skit') {
       if ((s.style ?? reel.style) !== 'cartoon') errors.push(`${w}: a skit only exists in the cartoon style`);
       if (!s.voice.length) errors.push(`${w}: a skit needs voice lines`);
-      const parts = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt']}, wants = parts[s.set ?? 'stall'];
-      if (!wants) errors.push(`${w}: set "${s.set}" does not exist, use ${Object.keys(parts).join(', ')}`);
+      const wants = sets[s.set ?? 'stall'];
+      if (!wants) errors.push(`${w}: set "${s.set}" does not exist, use ${setNames.join(', ')}`);
       else for (const k of wants) if (s[k] === undefined) errors.push(`${w}: missing ${k}`);
-      max(s.code, 10); max(s.app, 16); max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show, 44));
+      max(s.code, 10); max(s.message, 20); max(s.app, 16); max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show, 44));
     }
     if (s.type === 'compare') {
       if ((s.style ?? reel.style) !== 'notebook') errors.push(`${w}: compare only exists in the notebook style`);
@@ -58,6 +61,7 @@ export const checkTiming = (reel) => {
     if (s.type === 'hook') s.alerts.forEach((a) => late(a.at, a.big));
     if (s.type === 'compare') s.rows.forEach((r) => late(r.at, r.label));
     if (s.type === 'skit' && s.loginAt) late(s.loginAt, 'Login OK');
+    if (s.type === 'skit' && s.askAt) late(s.askAt, '?');
     if (s.type === 'skit' && s.bankAt) late(s.bankAt + 48, `+ ${s.amount}`);
     (s.sfx ?? []).forEach((x) => { if (x.at < 0 || x.at >= s.frames) errors.push(`scene ${i + 1} (${s.type}): sound "${x.sound}" is outside the scene`); });
     if (s.type === 'talk') late(s.stamp.at, s.stamp.big);

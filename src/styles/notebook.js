@@ -101,7 +101,7 @@ const compare = (s, f) => {
 };
 
 const punch = (s, f) => page(s, f, `${write(s.lead, {x: 540, y: 335, w: 900, h: 70, max: 58, color: C.dim})}${headline(s.term, f, {y: 485, h: 220, max: 170, from: 8})}
-  ${s.lines.map((l, i) => { const from = (s.linesAt ?? 34) + i * 30, rh = Math.min(76, 200 / s.lines.length); return f < from ? '' : at(540, 650 + i * rh, write(l, {x: 0, y: 0, w: 900, h: rh, max: 66, color: i === s.lines.length - 1 ? tone('bad')[0] : C.ink}), .8 + .2 * pop(f, from)); }).join('')}
+  ${s.lines.map((l, i) => { const from = (s.linesAt ?? 34) + i * 30, rh = Math.min(76, 200 / s.lines.length); return f < from ? '' : at(540, 650 + i * rh, write(l, {x: 0, y: 0, w: 900, h: rh, max: 66, color: i === s.lines.length - 1 ? tone(s.linesTone ?? 'bad')[0] : C.ink}), .8 + .2 * pop(f, from)); }).join('')}
   ${f < s.ctaAt ? '' : at(540, 880, `<rect x="-350" y="-56" width="700" height="112" rx="56" fill="${C.blue}"/>${write(s.cta, {x: 0, y: 0, w: 620, h: 100, max: 60, color: '#fff'})}`, pop(f, s.ctaAt))}`);
 
 export const background = C.paper;

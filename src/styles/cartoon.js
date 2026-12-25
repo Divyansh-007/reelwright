@@ -1,6 +1,6 @@
 // Cartoon: people who talk and react, in drawn places. The skit scene is a short acted story and only exists here.
 import {clamp, last, ramp, svg, talkOf} from './kit.js';
-import {C, O, back, board, burst, cabin, codePhone, coin, defs, key, letter, line, person, phone, places, propFor, props, skyBank, stall, at, words} from './cartoon-parts.js';
+import {C, O, back, board, burst, cabin, call, codePhone, coin, defs, key, letter, line, person, phone, phoneBack, places, propFor, props, skyBank, stall, at, words} from './cartoon-parts.js';
 
 const tone = (t) => ({bad: C.red, good: C.green, warn: C.yellow})[t] ?? C.white;
 const says = (s, f, who) => talkOf(s, who).some(([a, b]) => f >= a + 2 && f < b - 3);
@@ -27,6 +27,18 @@ const plane = (s, f) => {
     ${f < ok ? '' : board(446, 1290, 400, 140, '#22b573', words('Login OK', {x: 200, y: 70, w: 350, h: 120, max: 92, stroke: 14}), pop(f, ok))}${burst(620, 1300, f, ok)}${spoken(s, f, 430)}`);
 };
 
+// Mummy calls a phone that is switched off, and hears the announcement. On the other side, its owner wonders who told the network.
+const phoneCall = (s, f) => {
+  const ask = s.askAt, puzzled = key(f, [[ask - 4, 0], [ask + 8, 1]]), R = key(f, [[ask - 8, [-60, 170]], [ask + 6, [-84, 150]]]), hop = f > ask && f < ask + 12 ? Math.sin((f - ask) / 12 * Math.PI) * 26 : 0, wave = f % 24;
+  return page(`${call.left()}${call.right(f)}
+    ${person(f, {who: 'mummy', x: 255, y: 1220, s: .96, turn: key(f, [[ask, .35], [ask + 14, .8]]), left: [-120, 240], right: [150, -96], bendR: 74, talk: false, brow: .9, mood: .8, down: key(f, [[0, 0], [40, .5], [ask, 0]]), hold: phoneBack(146, -140, 10)})}
+    ${person(f, {who: 'junior', x: 800, y: 1220 - hop, s: .96, turn: key(f, [[0, -.3], [ask, -.3], [ask + 12, -.7]]), left: key(f, [[ask + 10, [-140, 240]], [ask + 22, [-170, 40]]]), right: R, bendR: -70, talk: says(s, f, 'junior'), brow: puzzled, shock: puzzled * .45, mood: puzzled * .4, down: key(f, [[0, .9], [ask - 4, .9], [ask + 10, 0]]), hold: at(R[0] - 4, R[1] - 60, phone(f, 0, 0, -6, 'dead'), 1.25)})}
+    ${call.front()}
+    ${[0, 1].map((i) => line(`M${420 + i * 26} ${1010 - i * 22} q30 ${34 + i * 22} 0 ${68 + i * 44}`, C.yellow, wave > i * 8 ? 10 : 0)).join('')}
+    ${bubble(f, -20, 60, 640, 560, 190, 90, s.message)}
+    ${f < ask + 16 ? '' : at(706, 790, words('?', {x: 0, y: 0, w: 200, h: 220, max: 190, color: C.yellow, stroke: 24}), pop(f, ask + 16, 11), Math.sin(f / 9) * 8)}${spoken(s, f, 430)}`);
+};
+
 // A customer pays, the shopkeeper's phone is off, and the money lands in a bank in the sky.
 const shopStall = (s, f) => {
   const paid = s.paidAt, off = s.phoneOffAt ?? NEVER, shock = s.shockAt ?? NEVER, up = s.bankAt ?? NEVER, land = up + 48;
@@ -49,7 +61,7 @@ const shopStall = (s, f) => {
   return page(`<g transform="translate(540 960) scale(${cam[2]}) translate(${-cam[0]} ${-cam[1]})">${places.street(f)}${f > up ? skyBank(f, s.bank ?? 'BANK', land) : ''}${f < up + 40 ? stall.behind() + keeper + (dead > .5 ? at(770 + V[0] + nod, 960 + V[1] - 108, phone(f, 0, 0, -8 + nod, 'dead')) : '') + stall.front(f, s.sign ?? 'CHAI') + customer : ''}${money}${burst(540, -930, f, land)}${plus}</g>${caption}`);
 };
 
-const skit = (s, f) => s.set === 'plane' ? plane(s, f) : shopStall(s, f);
+const skit = (s, f) => ({plane, call: phoneCall})[s.set]?.(s, f) ?? shopStall(s, f);
 
 const hook = (s, f) => {
   const hit = s.alerts.length > 1 ? s.alerts.at(-1).at : NEVER, fear = key(f, [[hit, 0], [hit + 8, 1]]);
