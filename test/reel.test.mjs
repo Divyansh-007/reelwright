@@ -47,6 +47,19 @@ test('a scene can have its own style', () => {
   mixed.scenes[1].style = 'neon';
   assert.match(checkScript(mixed).join(), /neon/);
 });
+test('the skit draws in the cartoon style and is refused elsewhere', () => {
+  const skit = JSON.parse(fs.readFileSync(new URL('../examples/lost-phone.json', import.meta.url), 'utf8'));
+  assert.deepEqual(checkScript(skit), []);
+  const reel = applyTiming(skit, skit.scenes.flatMap((s) => s.voice).map(() => ({file: 'x.wav', sec: 1.4})));
+  assert.deepEqual(checkTiming(reel), []);
+  for (let f = 0; f < totalFrames(reel); f++) assert.doesNotMatch(drawFrame(reel, f), /NaN|undefined|Infinity/, `frame ${f}`);
+  assert.match(checkScript({...skit, style: 'big'}).join(), /cartoon style/);
+});
+test('an unknown sound is refused', () => {
+  const bad = structuredClone(source);
+  bad.scenes[0].sfx = [{at: 0, sound: 'boom'}];
+  assert.match(checkScript(bad).join(), /boom/);
+});
 test('mistakes are explained', () => {
   const bad = structuredClone(source);
   bad.scenes[0].line2 = 'x'.repeat(30);

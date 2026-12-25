@@ -1,0 +1,89 @@
+// Cartoon: people who talk and react, in drawn places. The skit scene is a short acted story and only exists here.
+import {clamp, last, ramp, svg, talkOf} from './kit.js';
+import {C, O, back, board, burst, coin, defs, key, letter, line, person, phone, places, propFor, props, skyBank, stall, at, words} from './cartoon-parts.js';
+
+const tone = (t) => ({bad: C.red, good: C.green, warn: C.yellow})[t] ?? C.white;
+const says = (s, f, who) => talkOf(s, who).some(([a, b]) => f >= a + 2 && f < b - 3);
+const pop = (f, from, len = 9) => back((f - from) / len);
+const shake = (f, from) => f >= from && f < from + 10 ? Math.sin(f * 2.6) * 10 : 0;
+const page = (inner) => svg(defs + inner);
+const NEVER = 1e6;
+
+// A customer pays, the shopkeeper's phone is off, and the money lands in a bank in the sky.
+const skit = (s, f) => {
+  const paid = s.paidAt, off = s.phoneOffAt ?? NEVER, shock = s.shockAt ?? NEVER, up = s.bankAt ?? NEVER, land = up + 48;
+  const first = s.voice.find((v) => v.who !== 'senior')?.at ?? 0;
+  const cam = key(f, [[0, [540, 960, 1]], [off - 6, [540, 960, 1.05]], [off + 6, [690, 900, 1.32]], [shock + 14, [690, 900, 1.32]], [shock + 26, [520, 960, 1.05]], [up, [540, 960, 1]], [up + 42, [540, -590, 1]], [up + 130, [540, -590, 1.05]]]);
+  const fear = key(f, [[shock, 0], [shock + 10, 1]]), dead = key(f, [[off - 10, 0], [off + 4, 1]]);
+  const R = key(f, [[0, [180, 20]], [10, [215, -60]], [paid + 8, [215, -60]], [first, [190, -150]], [off - 10, [190, -150]], [off + 4, [150, 40]], [shock + 24, [150, 40]], [shock + 36, [215, -30]]]);
+  const L = key(f, [[shock, [-150, 250]], [shock + 12, [-96, -120]], [shock + 28, [-96, -120]], [shock + 40, [-190, -10]]]);
+  const V = key(f, [[off - 10, [-120, 220]], [off + 4, [-185, 10]], [shock + 22, [-185, 10]], [shock + 32, [-185, 30]]]), nod = dead * Math.sin(f * 1.1) * (says(s, f, 'vendor') ? 6 : 0);
+  const hop = f > shock && f < shock + 12 ? Math.sin((f - shock) / 12 * Math.PI) * 34 : 0;
+  const customer = person(f, {who: 'junior', x: 270, y: 1130 - hop, legs: true, left: L, right: R, bendL: key(f, [[shock, 40], [shock + 12, -70], [shock + 28, -70], [shock + 40, 40]]), bendR: 60, turn: key(f, [[0, .7], [shock + 10, .7], [shock + 20, .25], [shock + 40, .9]]), tilt: 2, talk: says(s, f, 'junior'), shock: fear, brow: fear + .2, hold: phone(f, R[0] + 8, R[1] - 42, 8, f >= paid ? 'paid' : 'scan')});
+  const keeper = person(f, {who: 'vendor', x: 770, y: 960, left: V, right: key(f, [[off - 6, [110, 150]], [off + 6, [150, -10]], [shock + 14, [150, -10]], [shock + 28, [120, 160]]]), bendL: 50, bendR: -50, turn: key(f, [[0, -.5], [off, -.1], [off + 26, -.8]]), tilt: key(f, [[off - 10, 4], [off + 6, -4]]), talk: says(s, f, 'vendor'), brow: dead, mood: dead * .7, down: key(f, [[0, .9], [first - 4, .9], [first + 4, 0], [off - 10, 0], [off, .6], [off + 14, 0]])});
+  let money = '';
+  if (f >= paid + 2 && f < paid + 36) { const t = (f - paid - 2) / 34; money = coin(500 + 60 * t, 960 - 1100 * t ** 1.5, back(t * 3), f * .35); }
+  if (f >= land - 40 && f < land) { const t = (f - land + 40) / 40; money = coin(540 + 250 * (1 - t) * Math.sin(t * 5), -200 - 1250 * Math.sin(t * Math.PI * .76) + t ** 3 * 130, 1.15, f * .35); }
+  const plus = f < land ? '' : at(540, -1030, `<rect x="-190" y="-86" width="380" height="160" rx="30" fill="#22b573" stroke="${O}" stroke-width="10"/>${words(`+ ${s.amount}`, {x: 0, y: -6, w: 330, h: 140, max: 112, stroke: 0})}`, pop(f, land, 10));
+  const now = last(s.voice, f) ?? s.voice[0], show = now.show ?? '';
+  const above = now.at > up;
+  const caption = !show || (f > up && !above) ? '' : words(show, {x: 540, y: above ? 1330 : 345, w: above ? 760 : 940, h: 260, max: 112, color: tone(now.tone), stroke: 22, pop: now === s.voice[0] ? 1 : .7 + .3 * pop(f, now.at)});
+  return page(`<g transform="translate(540 960) scale(${cam[2]}) translate(${-cam[0]} ${-cam[1]})">${places.street(f)}${f > up ? skyBank(f, s.bank ?? 'BANK', land) : ''}${f < up + 40 ? stall.behind() + keeper + (dead > .5 ? at(770 + V[0] + nod, 960 + V[1] - 108, phone(f, 0, 0, -8 + nod, 'dead')) : '') + stall.front(f, s.sign ?? 'CHAI') + customer : ''}${money}${burst(540, -930, f, land)}${plus}</g>${caption}`);
+};
+
+const hook = (s, f) => {
+  const hit = s.alerts.length > 1 ? s.alerts.at(-1).at : NEVER, fear = key(f, [[hit, 0], [hit + 8, 1]]);
+  return page(`${places.street(f)}<rect width="1080" height="1920" fill="#120a2c" opacity=".35"/>
+  ${at(shake(f, hit), 0, `${person(f, {who: 'junior', x: 400, y: 1290 - (f > hit && f < hit + 12 ? Math.sin((f - hit) / 12 * Math.PI) * 30 : 0), s: 1.1, legs: true, right: key(f, [[0, [200, -40]], [hit, [200, -40]], [hit + 8, [180, 20]]]), left: key(f, [[hit, [-150, 240]], [hit + 8, [-100, -120]]]), bendL: key(f, [[hit, 40], [hit + 8, -70]]), bendR: 60, turn: .3, talk: says(s, f, 'junior'), shock: fear, hold: phone(f, key(f, [[0, 208], [hit, 208], [hit + 8, 188]]), key(f, [[0, -82], [hit, -82], [hit + 8, -22]]), 8, f >= hit ? 'bad' : 'paid')})}
+  ${s.alerts.map((a, i) => f < a.at ? '' : board(90, 520 + i * 196, 900, 178, i ? '#5a1f2b' : '#241a4d', `${words(a.big, {x: 235, y: 89, w: 390, h: 150, max: 124, color: i ? C.red : C.yellow, stroke: 14})}${words(a.from, {x: 665, y: 52, w: 420, h: 60, max: 46, color: '#cfc6ee', stroke: 0})}${words(a.small, {x: 665, y: 116, w: 420, h: 70, max: 56, stroke: 0})}`, pop(f, a.at))).join('')}`)}
+  ${words(s.line1, {x: 540, y: 275, w: 940, h: 100, max: 86})}${words(s.line2, {x: 540, y: 405, w: 960, h: 170, max: 136, color: C.yellow, stroke: 24})}`);
+};
+
+const bubble = (f, from, x, y, w, h, tail, text) => f < from ? '' : at(x + w / 2, y + h / 2, `<path d="M${-w / 2 + 34} ${-h / 2} H${w / 2 - 34} q34 0 34 34 V${h / 2 - 34} q0 34 -34 34 H${tail + 34} L${tail + 18} ${h / 2 + 62} L${tail - 34} ${h / 2} H${-w / 2 + 34} q-34 0 -34 -34 V${-h / 2 + 34} q0 -34 34 -34Z" fill="#fff" stroke="${O}" stroke-width="10" stroke-linejoin="round"/>${words(text, {x: 0, y: 0, w: w - 60, h: h - 36, max: 92, color: O, stroke: 0})}`, pop(f, from));
+
+const talk = (s, f) => {
+  const st = s.stamp, fear = key(f, [[st.at, 0], [st.at + 8, 1]]);
+  return page(at(shake(f, st.at), 0, `${places.room(f)}
+  ${person(f, {who: 'interviewer', x: 780, y: 1160, s: 1.12, turn: -.6, left: key(f, [[0, [-190, 60]], [s.answerAt - 6, [-190, 60]], [s.answerAt + 6, [-130, 200]]]), right: [130, 220], talk: says(s, f, 'interviewer'), brow: key(f, [[st.at, 0], [st.at + 8, .8]]), mood: fear * .6})}
+  <path d="M470 1420 H1140 V1500 H470Z" fill="#8a5230" stroke="${O}" stroke-width="10"/><path d="M510 1500 H1140 V1960 H510Z" fill="#6d3f26" stroke="${O}" stroke-width="10"/>
+  ${person(f, {who: 'junior', x: 270, y: 1240, s: 1.12, legs: true, turn: .6, left: key(f, [[st.at, [-150, 240]], [st.at + 10, [-100, -120]]]), bendL: key(f, [[st.at, 40], [st.at + 10, -70]]), right: key(f, [[s.answerAt - 6, [140, 240]], [s.answerAt + 6, [200, -20]], [st.at, [200, -20]], [st.at + 8, [150, 200]]]), bendR: 50, talk: says(s, f, 'junior'), shock: fear})}
+  ${bubble(f, -20, 70, 235, 940, 270, 230, s.question)}${bubble(f, s.answerAt, 70, 590, 640, 190, -120, s.answer)}
+  ${f < st.at ? '' : at(455, 1322, `<rect x="-385" y="-126" width="770" height="252" rx="24" fill="#d6322c" stroke="${O}" stroke-width="12"/>${words(st.big, {x: 0, y: -34, w: 700, h: 160, max: 136, stroke: 18})}${words(st.small, {x: 0, y: 78, w: 700, h: 76, max: 58, color: C.yellow, stroke: 12})}`, 1 + .5 * (1 - ramp(f, st.at, 7)), -4)}`));
+};
+
+// Places stand in a row and send each other money and letters. The senior explains in front.
+const flow = (s, f) => {
+  const n = s.nodes.length, xs = n === 3 ? [190, 540, 890] : [280, 800], note = last(s.notes, f), total = last(s.counter ?? [], f);
+  const step = s.messages.reduce((a, m, i) => f >= m.at ? i : a, -1), m = s.messages[step], base = 830, t = m ? clamp((f - m.at) / 20) : 0;
+  const nodes = s.nodes.map((name, i) => {
+    const live = m && (m.from === i || m.to === i), jump = m && m.to === i && !m.lost ? Math.max(0, Math.sin(clamp((f - m.at - (m.from === m.to ? 0 : 17)) / 12) * Math.PI)) : 0;
+    const draw = props[s.icons?.[i] ?? propFor(name)] ?? props.server;
+    return `<ellipse cx="${xs[i]}" cy="${base + 4}" rx="150" ry="20" fill="#000" opacity=".35"/><g transform="translate(${xs[i]} ${base}) scale(${(1 + jump * .06) * pop(f, i * 3 - 12)} ${(1 - jump * .09) * pop(f, i * 3 - 12)})">${draw(f)}</g>
+      ${board(xs[i] - 142, base + 20, 284, 88, live ? C.yellow : '#fff3da', words(name, {x: 142, y: 44, w: 250, h: 80, max: 60, color: O, stroke: 0}))}`;
+  }).join('');
+  let packet = '';
+  if (m && m.from !== m.to) {
+    const a = xs[m.from], b = xs[m.to], e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2, reach = m.lost ? .55 : 1, x = a + (b - a) * e * reach, y = 560 - 80 * Math.sin(e * reach * Math.PI) + (m.lost ? ramp(f, m.at + 20, 14) * 230 : 0);
+    const path = line(`M${a} 540 Q${(a + b) / 2} 396 ${b} 540`, '#fff', 7).replace('/>', ' stroke-dasharray="4 22" opacity=".55"/>');
+    const gone = !m.lost && t >= 1, thing = m.coin ? coin(x, y, .85, f * .3 * (t < 1)) : letter(x, y, .95, Math.sin(f / 3) * 8);
+    packet = path + (gone ? burst(b, 540, f, m.at + 20, 18) : thing) + (m.lost && t >= 1 ? at(x, y, line('M-44 -44 L44 44 M44 -44 L-44 44', O, 34) + line('M-44 -44 L44 44 M44 -44 L-44 44', '#ff5a4a', 18), pop(f, m.at + 20)) : '');
+  }
+  const point = key(f, [[0, [150, 180]], [10, [190, -70]]]), speaking = says(s, f, 'senior');
+  return page(`${places.plaza(f, base)}${nodes}${packet}
+  ${person(f, {who: 'senior', x: 200, y: 1300, s: 1.05, legs: true, turn: .5, right: [point[0] + Math.sin(f / 8) * 10 * speaking, point[1] + Math.sin(f / 6) * 14 * speaking], bendR: 50, left: [-130, 230], talk: speaking, brow: speaking ? .3 : 0})}
+  ${note ? words(note.text, {x: 540, y: 290, w: 940, h: 170, max: 88, color: tone(note.tone), stroke: 20, pop: .7 + .3 * pop(f, note.at)}) : ''}
+  ${m ? board(410, 985, 440, 215, '#fff', words(m.text, {x: 220, y: 108, w: 390, h: 190, max: 100, color: m.tone === 'bad' ? '#c9281e' : m.tone === 'good' ? '#13804f' : O, stroke: 0}), pop(f, m.at)) : ''}
+  ${total ? board(410, 1225, 440, 195, total.tone ? tone(total.tone) : C.yellow, words(total.text, {x: 220, y: 98, w: 390, h: 170, max: 84, color: O, stroke: 0}), pop(f, total.at)) : ''}`);
+};
+
+const punch = (s, f) => page(`${places.plaza(f, 1130)}<rect width="1080" height="1130" fill="#120a2c" opacity=".3"/>
+  ${line('M200 720 V1130 M880 720 V1130', O, 40)}${line('M200 720 V1130 M880 720 V1130', '#8a5230', 22)}
+  ${board(80, 232, 920, 520, '#1f5c50', `<rect x="22" y="22" width="876" height="476" rx="16" fill="none" stroke="#2f8f6b" stroke-width="8"/>${words(s.lead, {x: 460, y: 82, w: 820, h: 76, max: 60, color: '#cfeee0', stroke: 0})}${f < 8 ? '' : words(s.term, {x: 460, y: 305, w: 820, h: 350, max: 190, color: C.yellow, stroke: 18, pop: .6 + .4 * pop(f, 8, 12)})}`)}
+  ${person(f, {who: 'senior', x: 230, y: 1270, s: 1.12, legs: true, turn: .4, right: [190, -80 + Math.sin(f / 7) * 12], bendR: 50, left: [-130, 230], talk: says(s, f, 'senior'), brow: .2})}
+  ${s.lines.map((l, i) => { const from = (s.linesAt ?? 34) + i * 30; return f < from ? '' : words(l, {x: i ? 630 : 700, y: 835 + i * Math.min(105, 230 / s.lines.length), w: i ? 440 : 600, h: Math.min(100, 215 / s.lines.length), max: 70, color: i === s.lines.length - 1 ? C.yellow : C.white, stroke: 16, pop: .7 + .3 * pop(f, from)}); }).join('')}
+  ${f < s.ctaAt ? '' : board(440, 1190, 410, 230, C.yellow, words(s.cta, {x: 205, y: 115, w: 360, h: 200, max: 84, color: O, stroke: 0}), pop(f, s.ctaAt))}`);
+
+export const background = '#1a1246';
+export const text = `color:${C.white};font-family:Anton;font-weight:400`;
+export const dim = () => C.white;
+export const types = {hook, talk, flow, punch, skit};

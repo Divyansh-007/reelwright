@@ -1,13 +1,10 @@
 // Big text: poster type that fills the screen. The background colour says whether things are going well or badly.
-import {box, clamp, esc, fit, last, pop, ramp, talkOf} from './kit.js';
+import {antonAdvance as advance, box, clamp, esc, fit, last, pop, ramp, talkOf} from './kit.js';
 
 const C = {ink: '#17130f', white: '#ffffff', yellow: '#ffc400', orange: '#ff8a1f', red: '#d92a1c', green: '#1fbf75'};
 const paper = (t) => ({bad: C.red, good: C.green, warn: C.orange})[t] ?? C.yellow;
 const on = (bg) => bg === C.red || bg === C.ink ? C.white : C.ink;
 
-// Character widths of the Anton font, which is far from even.
-const narrow = {' ': 0.23, I: 0.24, '.': 0.24, ',': 0.25, '!': 0.24, ':': 0.25, "'": 0.22, '-': 0.32, 1: 0.34, M: 0.76, W: 0.72};
-const advance = (c) => narrow[c] ?? 0.51;
 const LEAD = 1.16;
 const block = (text, o, color, style = '') => {
   const {size, lines} = fit(String(text).toUpperCase(), {lead: LEAD, advance, ...o});

@@ -2,9 +2,10 @@
 import * as chalk from './styles/chalk.js';
 import * as code from './styles/code.js';
 import * as big from './styles/big.js';
+import * as cartoon from './styles/cartoon.js';
 import {esc} from './styles/kit.js';
 
-export const styles = {chalk, code, big};
+export const styles = {chalk, code, big, cartoon};
 
 export const drawFrame = (reel, frame) => {
   let f = Math.max(0, frame), i = 0;

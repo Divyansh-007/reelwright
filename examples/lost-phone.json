@@ -1,0 +1,55 @@
+{
+ "handle": "",
+ "cover": 20,
+ "style": "cartoon",
+ "caption": "",
+ "scenes": [
+  {
+   "type": "skit",
+   "sign": "SAMOSA",
+   "bank": "DUKAN KA BANK",
+   "amount": "₹30",
+   "paidAt": "v0+30",
+   "phoneOffAt": "v1",
+   "shockAt": "v1+30",
+   "bankAt": "v2-20",
+   "voice": [
+    {
+     "who": "junior",
+     "say": "Payment कर दिया!",
+     "show": "Payment kar diya!"
+    },
+    {
+     "who": "vendor",
+     "say": "मेरा phone तो बंद है!",
+     "show": "Mera phone toh band hai!",
+     "tone": "bad",
+     "pause": 8
+    },
+    {
+     "who": "senior",
+     "say": "पैसा सीधा bank में गया।",
+     "show": "Paisa seedha bank mein",
+     "tone": "good",
+     "pause": 30
+    }
+   ],
+   "sfx": [
+    {
+     "at": "v0+30",
+     "sound": "ding",
+     "volume": 0.25
+    },
+    {
+     "at": "v2-20",
+     "sound": "whoosh"
+    },
+    {
+     "at": "v2+28",
+     "sound": "coin"
+    }
+   ],
+   "hold": 24
+  }
+ ]
+}

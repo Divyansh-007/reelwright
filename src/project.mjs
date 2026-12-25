@@ -12,7 +12,7 @@ export const modelDir = path.join(home, 'models', 'sherpa-onnx-supertonic-3-tts-
 export const python = path.join(home, 'venv', 'bin', 'python');
 
 // Voice numbers 1 to 10. A reel can change them with "voices": {"senior": {"voice": 8, "speed": 1.12}}.
-export const VOICES = {senior: {voice: 8, speed: 1.12}, junior: {voice: 5, speed: 1.05}, interviewer: {voice: 2, speed: 1.12}};
+export const VOICES = {senior: {voice: 8, speed: 1.12}, junior: {voice: 5, speed: 1.05}, interviewer: {voice: 2, speed: 1.12}, vendor: {voice: 8, speed: 1.08}};
 export class ReelError extends Error {}
 
 export const speak = (lines, sayAs = {}) => {
@@ -45,6 +45,9 @@ export const load = (file, style) => {
 // Font package and weight, from @fontsource.
 const FONTS = [['kalam', 700], ['fira-code', 700], ['anton', 400]];
 
+// Length of each file in src/sounds, in seconds.
+const SOUNDS = {coin: 1.05, ding: 1.82, pop: .27, whoosh: .39, wrong: .37};
+
 const page = (reel, sec, audio) => `<!doctype html>
 <html lang="${reel.lang ?? 'hi'}" data-resolution="portrait"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920"><title>Reel</title>
 ${FONTS.map(([name, weight]) => `<link rel="stylesheet" href="${name}/${weight}.css">`).join('\n')}
@@ -75,6 +78,12 @@ export const buildProject = (reel, name) => {
   let from = 0, n = 0;
   const audio = [];
   for (const s of reel.scenes) {
+    // Every effect gets its own track, because two clips on one track may not overlap.
+    for (const x of s.sfx ?? []) {
+      const id = n++, start = (from + x.at) / FPS;
+      fs.copyFileSync(path.join(root, 'src', 'sounds', `${x.sound}.mp3`), path.join(dir, 'audio', `${x.sound}.mp3`));
+      audio.push(`<audio id="sound-${id}" src="audio/${x.sound}.mp3" data-start="${start.toFixed(3)}" data-duration="${Math.min(SOUNDS[x.sound], totalFrames(reel) / FPS - start).toFixed(3)}" data-volume="${x.volume ?? .35}" data-track-index="${id + 2}"></audio>`);
+    }
     for (const v of s.voice) {
       const file = `audio/${path.basename(v.file)}`;
       fs.copyFileSync(v.file, path.join(dir, file));

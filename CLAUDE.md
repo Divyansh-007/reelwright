@@ -7,17 +7,21 @@ One reel is one JSON file. Write JSON first. Change `src/` only when a reel need
 - `talk`: question, answer, answerAt, stamp {at, big, small}.
 - `flow`: 2 or 3 nodes, up to 7 messages {at, from, to, text, tone, lost}, notes {at, text, tone}, counter {at, text, tone}. The same `from` and `to` draws a box on that node. `lost: true` draws a broken arrow.
 - `punch`: lead, term, lines, linesAt, cta, ctaAt.
+- `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Each voice line can have `show`, its caption, and `tone`. Leave out phoneOffAt, shockAt or bankAt to skip that part.
 - tone: plain, warn, bad, good.
+- Any scene can have `sfx`: a list of {at, sound, volume?}. Sounds: coin, ding, pop, whoosh, wrong.
 
 A shape that works: hook > talk > flow showing the failure > flow showing the fix > punch. Keep it 20 to 35 seconds, with one idea and one ask.
 
 ## Styles
-- `"style"`: chalk (default), code or big. Set it on the reel, or on a scene to mix. `--style` tries a whole reel in one look.
+- `"style"`: chalk (default), code, big or cartoon. Set it on the reel, or on a scene to mix. `--style` tries a whole reel in one look.
 - Each style is one file in `src/styles/` that draws all four scene types, and is listed in `src/draw.js` and `src/check.mjs`. Text sizes come from `fit`, so check long text with `stills`.
+- In the cartoon style, a flow draws each node as a prop, guessed from its name. Override with `icons`: bank, phone, qr, office, server, database, box, shop. A message with `coin: true` sends money instead of a letter, so use it only where money really moves.
+- People, places and props for cartoons are in `src/styles/cartoon-parts.js`. Add new ones there so every reel can use them.
 - A new font also goes in `FONTS` in `src/project.mjs` and in `src/stage.js`. It must have the ₹ sign and an open licence.
 
 ## Voice
-- Each scene has `voice`: a list of {who, say, pause?, speed?}. who: senior (also narrator), junior, interviewer.
+- Each scene has `voice`: a list of {who, say, pause?, speed?}. who: senior (also narrator), junior, interviewer, vendor.
 - Write Hindi words in Devanagari and English words in English letters: "Payment एक बार किया।"
 - The voice sets the scene length. Time things with "v0" or "v1+12": when voice line 0 or 1 starts, plus frames. `hold` adds frames at the end.
 - Give explanations room. In the scene that shows the fix, use `speed: 0.95` and `pause: 14` so each step lands before the next one.
