@@ -1,5 +1,5 @@
 """Speaks the lines of a reel with Supertonic 3, offline. The CLI sends a job as JSON on stdin and reads JSON from stdout."""
-import hashlib, json, os, re, sys
+import hashlib, json, os, re, subprocess, sys
 import numpy as np
 import soundfile as sf
 
@@ -26,6 +26,14 @@ def clean(a, sr):
     a = a * (0.16 / np.sqrt(np.mean(a ** 2)))
     return np.where(np.abs(a) > .7, np.sign(a) * (.7 + .25 * np.tanh((np.abs(a) - .7) / .25)), a)
 
+def tempo(a, sr, speed):
+    """Speeds a line up without changing its pitch. The model itself drops syllables from short lines when asked to speak fast."""
+    if speed == 1: return a
+    raw = ["-f", "f32le", "-ar", str(sr), "-ac", "1"]
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", *raw, "-i", "-", "-af", f"atempo={speed}", *raw, "-"], input=a.astype("<f4").tobytes(), capture_output=True)
+    if r.returncode: raise SystemExit(f"FFmpeg could not change the speed: {r.stderr.decode()}")
+    return np.frombuffer(r.stdout, dtype="<f4")
+
 class Supertonic:
     def __init__(self, folder):
         import sherpa_onnx as so
@@ -38,9 +46,9 @@ class Supertonic:
         config.num_threads = min(4, os.cpu_count() or 1)
         self.so, self.tts = so, so.OfflineTts(so.OfflineTtsConfig(model=config))
 
-    def speak(self, text, voice, speed, lang):
+    def speak(self, text, voice, lang):
         g = self.so.GenerationConfig()
-        g.sid, g.speed, g.num_steps, g.extra = voice - 1, speed, STEPS, {"lang": lang}
+        g.sid, g.speed, g.num_steps, g.extra = voice - 1, 1.0, STEPS, {"lang": lang}
         r = self.tts.generate(text, g)
         return np.array(r.samples, dtype=np.float32), r.sample_rate
 
@@ -56,12 +64,13 @@ def main():
             with open(l["audio"], "rb") as f: key = f.read()
         else:
             text = respell(l["say"], lexicon, l["voice"])
-            key = json.dumps(["supertonic-3", STEPS, l["voice"], l["speed"], l["lang"], text]).encode()
+            key = json.dumps(["supertonic-3", "tempo", STEPS, l["voice"], l["speed"], l["lang"], text]).encode()
         path = os.path.join(job["cache"], hashlib.sha256(key).hexdigest()[:16] + ".wav")
         if not os.path.exists(path):
             if not l.get("audio"):
                 engine = engine or Supertonic(job["model"])
-                a, sr = engine.speak(text, l["voice"], l["speed"], l["lang"])
+                a, sr = engine.speak(text, l["voice"], l["lang"])
+                a = tempo(a, sr, l["speed"])
             sf.write(path + ".tmp", clean(a, sr), sr, format="WAV")
             os.replace(path + ".tmp", path)
         i = sf.info(path)

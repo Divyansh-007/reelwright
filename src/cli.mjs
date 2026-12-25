@@ -49,7 +49,7 @@ const commands = {
     if (!target) throw new ReelError(HELP);
     const voice = Number(values.voice);
     if (!Number.isInteger(voice) || voice < 1 || voice > 10) throw new ReelError('--voice must be a number from 1 to 10');
-    const [{file}] = speak([{say: target, voice, speed: 1.25, lang: 'hi'}]);
+    const [{file}] = speak([{say: target, voice, speed: 1.12, lang: 'hi'}]);
     fs.mkdirSync(out, {recursive: true});
     fs.copyFileSync(file, path.join(out, 'say.wav'));
     console.log(`Done: ${path.join(out, 'say.wav')}`);

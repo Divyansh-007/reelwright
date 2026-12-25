@@ -21,6 +21,7 @@ A shape that works: hook > talk > flow showing the failure > flow showing the fi
 - Write Hindi words in Devanagari and English words in English letters: "Payment एक बार किया।"
 - The voice sets the scene length. Time things with "v0" or "v1+12": when voice line 0 or 1 starts, plus frames. `hold` adds frames at the end.
 - Give explanations room. In the scene that shows the fix, use `speed: 0.95` and `pause: 14` so each step lands before the next one.
+- Short lines blur first when sped up. Keep them at `speed: 1` or lower, and listen to them.
 - A word sounds wrong: test spellings with `say`, then add the best one to `src/lexicon.json`.
 
 ## Rules

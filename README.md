@@ -46,7 +46,7 @@ Put `"style": "code"` at the top of a reel, or inside one scene to mix looks. Th
 
 There are ten voices, numbered 1 to 10. The defaults are 8 for the senior, 5 for the junior and 2 for the interviewer. Change them in a reel like this:
 
-    "voices": {"senior": {"voice": 8, "speed": 1.25}}
+    "voices": {"senior": {"voice": 8, "speed": 1.12}}
 
 - **A word sounds wrong:** add it to `src/lexicon.json` with a spelling the voice reads correctly, or put `"sayAs": {"cache": "कैश"}` in the reel.
 - **Your own voice:** record a line and use `"audio": "my-line.wav"` in place of `"say"`. The path starts from the reel's folder.

@@ -11,8 +11,8 @@ export const home = path.join(root, '.reel');
 export const modelDir = path.join(home, 'models', 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11');
 export const python = path.join(home, 'venv', 'bin', 'python');
 
-// Voice numbers 1 to 10. A reel can change them with "voices": {"senior": {"voice": 8, "speed": 1.25}}.
-export const VOICES = {senior: {voice: 8, speed: 1.25}, junior: {voice: 5, speed: 1.3}, interviewer: {voice: 2, speed: 1.25}};
+// Voice numbers 1 to 10. A reel can change them with "voices": {"senior": {"voice": 8, "speed": 1.12}}.
+export const VOICES = {senior: {voice: 8, speed: 1.12}, junior: {voice: 5, speed: 1.05}, interviewer: {voice: 2, speed: 1.12}};
 export class ReelError extends Error {}
 
 export const speak = (lines, sayAs = {}) => {
