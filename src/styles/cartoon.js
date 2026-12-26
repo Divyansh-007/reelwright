@@ -1,6 +1,7 @@
 // Cartoon: people who talk and react, in drawn places. The skit scene is a short acted story and only exists here.
-import {clamp, last, ramp, svg, talkOf} from './kit.js';
+import {antonAdvance, clamp, last, live, ramp, svg, talkOf} from './kit.js';
 import {C, O, back, board, burst, cabin, call, codePhone, coin, defs, key, letter, line, person, phone, phoneBack, places, propFor, props, skyBank, stall, at, words} from './cartoon-parts.js';
+import {screenScene} from './screen.js';
 
 const tone = (t) => ({bad: C.red, good: C.green, warn: C.yellow})[t] ?? C.white;
 const says = (s, f, who) => talkOf(s, who).some(([a, b]) => f >= a + 2 && f < b - 3);
@@ -9,10 +10,12 @@ const shake = (f, from) => f >= from && f < from + 10 ? Math.sin(f * 2.6) * 10 :
 const page = (inner) => svg(defs + inner);
 const NEVER = 1e6;
 
-// What is being said, in large letters. The first line stands still, so the first frame can be read.
+const outlined = {advance: antonAdvance, lead: 1.24, caps: true, box: C.yellow, boxInk: O, outline: `stroke="${O}" stroke-width="22" stroke-linejoin="round" paint-order="stroke"`};
+// A line's caption. One with a *key word* appears word by word. The first line of a scene stands still, so the first frame can be read.
+const title = (s, f, now, o) => now.show.includes('*') ? live(now, f, {...o, ...outlined, ink: tone(now.tone), per: 40, still: now === s.voice[0]}) : words(now.show, {...o, color: tone(now.tone), stroke: 22, pop: now === s.voice[0] ? 1 : .7 + .3 * pop(f, now.at)});
 const spoken = (s, f, y) => {
   const now = last(s.voice, f) ?? s.voice[0];
-  return now.show ? words(now.show, {x: 540, y, w: 940, h: 260, max: 112, color: tone(now.tone), stroke: 22, pop: now === s.voice[0] ? 1 : .7 + .3 * pop(f, now.at)}) : '';
+  return now.show ? title(s, f, now, {x: 540, y, w: 940, h: 260, max: 112}) : '';
 };
 
 // Someone logs in on a plane while their phone is in airplane mode.
@@ -57,7 +60,7 @@ const shopStall = (s, f) => {
   const plus = f < land ? '' : at(540, -1030, `<rect x="-190" y="-86" width="380" height="160" rx="30" fill="#22b573" stroke="${O}" stroke-width="10"/>${words(`+ ${s.amount}`, {x: 0, y: -6, w: 330, h: 140, max: 112, stroke: 0})}`, pop(f, land, 10));
   const now = last(s.voice, f) ?? s.voice[0], show = now.show ?? '';
   const above = now.at > up;
-  const caption = !show || (f > up && !above) ? '' : words(show, {x: 540, y: above ? 1330 : 345, w: above ? 760 : 940, h: 260, max: 112, color: tone(now.tone), stroke: 22, pop: now === s.voice[0] ? 1 : .7 + .3 * pop(f, now.at)});
+  const caption = !show || (f > up && !above) ? '' : title(s, f, now, {x: 540, y: above ? 1330 : 345, w: above ? 760 : 940, h: 260, max: 112});
   return page(`<g transform="translate(540 960) scale(${cam[2]}) translate(${-cam[0]} ${-cam[1]})">${places.street(f)}${f > up ? skyBank(f, s.bank ?? 'BANK', land) : ''}${f < up + 40 ? stall.behind() + keeper + (dead > .5 ? at(770 + V[0] + nod, 960 + V[1] - 108, phone(f, 0, 0, -8 + nod, 'dead')) : '') + stall.front(f, s.sign ?? 'CHAI') + customer : ''}${money}${burst(540, -930, f, land)}${plus}</g>${caption}`);
 };
 
@@ -115,9 +118,11 @@ const punch = (s, f) => page(`${places.plaza(f, 1130)}<rect width="1080" height=
   ${s.lines.map((l, i) => { const from = (s.linesAt ?? 34) + i * 30; return f < from ? '' : words(l, {x: i ? 630 : 700, y: 835 + i * Math.min(105, 230 / s.lines.length), w: i ? 440 : 600, h: Math.min(100, 215 / s.lines.length), max: 70, color: i === s.lines.length - 1 ? C.yellow : C.white, stroke: 16, pop: .7 + .3 * pop(f, from)}); }).join('')}
   ${f < s.ctaAt ? '' : board(440, 1190, 410, 230, C.yellow, words(s.cta, {x: 205, y: 115, w: 360, h: 200, max: 84, color: O, stroke: 0}), pop(f, s.ctaAt))}`);
 
+const screen = screenScene((s, f) => ({back: `${defs}${places.room(f)}`, step: {ink: C.white, fill: C.yellow, on: O}, caption: {...outlined, ink: C.white, max: 112}}));
+
 export const background = '#1a1246';
 export const text = `color:${C.white};font-family:Anton;font-weight:400`;
 export const dim = () => C.white;
 // Beside the people, who stand on the left, and outlined so it reads on any background.
 export const handle = `top:1440px;left:410px;width:440px;text-align:center;font-size:42px;-webkit-text-stroke:12px ${O};paint-order:stroke fill;stroke-linejoin:round`;
-export const types = {hook, talk, flow, punch, skit};
+export const types = {hook, talk, flow, punch, skit, screen};

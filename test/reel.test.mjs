@@ -3,8 +3,9 @@ import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import test from 'node:test';
 import {applyTiming, totalFrames} from '../src/timing.mjs';
-import {checkScript, checkTiming, sceneNames, setNames, soundNames, styleNames} from '../src/check.mjs';
+import {checkScript, checkTiming, deviceNames, kindNames, lookNames, moodNames, sceneNames, setNames, soundNames, styleNames} from '../src/check.mjs';
 import {drawFrame, styles} from '../src/draw.js';
+import {captionWords, spokenWords} from '../src/styles/kit.js';
 
 const source = JSON.parse(fs.readFileSync(new URL('../examples/stale-cache.json', import.meta.url), 'utf8'));
 const spoken = source.scenes.flatMap((s) => s.voice).map(() => ({file: 'x.wav', sec: 2}));
@@ -77,10 +78,30 @@ test('the call skit draws, and a missing part is named', () => {
   delete skit.scenes[0].message;
   assert.match(checkScript(skit).join(), /missing message/);
 });
+test('screens, the host and step tags draw in each style that has them, and mistakes are named', () => {
+  const reel = JSON.parse(fs.readFileSync(new URL('../examples/incognito.json', import.meta.url), 'utf8'));
+  assert.deepEqual(checkScript(reel), []);
+  const screens = reel.scenes.filter((s) => s.type === 'screen');
+  for (const style of ['notebook', 'big', 'cartoon']) for (const hostLook of lookNames) {
+    const items = kindNames.map((kind, i) => ({at: i, kind, text: 'Hello', tap: 20})), all = {device: 'phone', title: 'All', type: 'screen', items: items.slice(-6), host: moodNames.map((mood, i) => ({at: i * 12, mood})), voice: screens[0].voice};
+    const timed = applyTiming({style, hostLook, scenes: [...screens.map((s) => ({...s, style})), all, {...all, items: items.slice(0, 4)}]}, [...screens, all, all].flatMap((s) => s.voice).map(() => ({file: 'x.wav', sec: 2})));
+    assert.deepEqual(checkScript(timed), []);
+    for (let f = 0; f < totalFrames(timed); f++) assert.doesNotMatch(drawFrame(timed, f), /NaN|undefined|Infinity/, `${style} frame ${f}`);
+  }
+  const [a, b, c] = screens;
+  a.style = 'chalk'; b.device = 'watch'; b.host[0].mood = 'angry'; c.step = '5/4'; c.items[0].kind = 'video';
+  assert.match(checkScript({...reel, hostLook: 'robot'}).join(), /robot.*screen only exists.*watch.*angry.*video.*like "2\/4"/);
+});
+test('stars mark the key words, and a caption shows the words being spoken', () => {
+  assert.deepEqual(captionWords('Phone ne *khud bataya*, aur *band*!').map((w) => [w.t, w.key]), [['Phone', false], ['ne', false], ['khud', true], ['bataya,', true], ['aur', false], ['band!', true]]);
+  const v = {show: 'ek do teen char paanch chhe saat aath nau das', at: 10, len: 90}, seen = new Set();
+  for (let f = 0; f < 110; f++) { const {words, active} = spokenWords(v, f); assert.ok(words[active]); words.forEach((w) => seen.add(w.t)); }
+  assert.equal(seen.size, 10);
+});
 test('the README covers every style, scene, set, sound and example, and its sample reel works', () => {
   const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8'), readme = read('../README.md');
   const examples = fs.readdirSync(new URL('../examples', import.meta.url));
-  for (const name of [...styleNames, ...soundNames, ...sceneNames, ...setNames, ...examples.map((e) => `examples/${e}`)]) assert.ok(readme.includes(`\`${name}\``), `README.md does not mention ${name}`);
+  for (const name of [...styleNames, ...soundNames, ...sceneNames, ...setNames, ...deviceNames, ...kindNames, ...moodNames, ...lookNames, ...examples.map((e) => `examples/${e}`)]) assert.ok(readme.includes(`\`${name}\``), `README.md does not mention ${name}`);
   assert.ok(readme.includes(`Version ${JSON.parse(read('../package.json')).version.replace(/\.0$/, '')}.`), 'README.md has an old version');
   const samples = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]));
   assert.equal(samples.length, 1);

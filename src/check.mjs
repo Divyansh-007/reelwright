@@ -1,12 +1,18 @@
 // Catches mistakes before a render: missing parts, text too long for its box, items that appear too late.
 import {FPS, totalFrames} from './timing.mjs';
+import {captionWords} from './styles/kit.js';
+import {lookNames, moodNames} from './styles/host.js';
+import {deviceNames, kindNames} from './styles/screen.js';
 
-const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows']};
+export {deviceNames, kindNames, lookNames, moodNames};
+
+const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows'], screen: ['title', 'items', 'voice']};
 export const soundNames = ['coin', 'ding', 'pop', 'whoosh', 'wrong'];
 const sets = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt'], call: ['message', 'askAt']};
 export const sceneNames = Object.keys(need);
 export const setNames = Object.keys(sets);
 export const styleNames = ['chalk', 'code', 'big', 'cartoon', 'notebook'];
+const hosted = ['notebook', 'big', 'cartoon'];
 const people = ['senior', 'junior', 'interviewer', 'vendor'];
 
 // Problems in the script file itself, before any voice is made.
@@ -14,6 +20,7 @@ export const checkScript = (reel) => {
   if (!Array.isArray(reel.scenes) || !reel.scenes.length) return ['the reel has no scenes'];
   const errors = [];
   for (const s of [reel, ...reel.scenes]) if (s.style !== undefined && !styleNames.includes(s.style)) errors.push(`"style": "${s.style}" does not exist, use ${styleNames.join(', ')}`);
+  if (reel.hostLook !== undefined && !lookNames.includes(reel.hostLook)) errors.push(`"hostLook": "${reel.hostLook}" does not exist, use ${lookNames.join(', ')}`);
   reel.scenes.forEach((s, i) => {
     const w = `scene ${i + 1} (${s.type})`;
     const max = (t, n) => { if (String(t ?? '').length > n) errors.push(`${w}: "${t}" is ${t.length} characters, limit ${n}`); };
@@ -31,12 +38,30 @@ export const checkScript = (reel) => {
       const wants = sets[s.set ?? 'stall'];
       if (!wants) errors.push(`${w}: set "${s.set}" does not exist, use ${setNames.join(', ')}`);
       else for (const k of wants) if (s[k] === undefined) errors.push(`${w}: missing ${k}`);
-      max(s.code, 10); max(s.message, 20); max(s.app, 16); max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show, 44));
+      max(s.code, 10); max(s.message, 20); max(s.app, 16); max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show && captionWords(v.show).map((k) => k.t).join(' '), 44));
     }
     if (s.type === 'compare') {
       if ((s.style ?? reel.style) !== 'notebook') errors.push(`${w}: compare only exists in the notebook style`);
       if (!s.rows.length || s.rows.length > 4) errors.push(`${w}: use 1 to 4 rows`);
       max(s.left, 14); max(s.right, 14); s.rows.forEach((r) => { max(r.label, 18); max(r.left, 24); max(r.right, 24); });
+    }
+    const style = s.style ?? reel.style ?? 'chalk';
+    if (s.type === 'screen') {
+      if (!hosted.includes(style)) errors.push(`${w}: screen only exists in the ${hosted.join(', ')} styles`);
+      if (s.device !== undefined && !deviceNames.includes(s.device)) errors.push(`${w}: device "${s.device}" does not exist, use ${deviceNames.join(', ')}`);
+      const most = s.device === 'phone' ? 6 : 4, still = s.items.filter((x) => x.kind !== 'alert').length;
+      if (!s.items.length || still > most) errors.push(`${w}: use 1 to ${most} items on this device, not counting alerts`);
+      max(s.title, s.device === 'phone' ? 18 : 40);
+      s.items.forEach((x) => { if (x.kind !== undefined && !kindNames.includes(x.kind)) errors.push(`${w}: kind "${x.kind}" does not exist, use ${kindNames.join(', ')}`); max(x.text, x.kind === 'big' ? 14 : 30); });
+    }
+    if (s.host) {
+      if (style !== 'notebook' && s.type !== 'screen') errors.push(`${w}: the host appears in screen scenes and in the notebook style`);
+      for (const m of s.host) if (!moodNames.includes(m.mood)) errors.push(`${w}: mood "${m.mood}" does not exist, use ${moodNames.join(', ')}`);
+    }
+    if (s.step !== undefined) {
+      const m = String(s.step).match(/^([1-9])\/([1-9])(?: (.{1,14}))?$/);
+      if (!m || m[1] > m[2]) errors.push(`${w}: write "step" like "2/4" or "2/4 Server"`);
+      if (style !== 'notebook' && s.type !== 'screen') errors.push(`${w}: a step tag appears in screen scenes and in the notebook style`);
     }
     max(s.headline ?? reel.headline, 48);
     if (s.type === 'hook') { max(s.line1, 24); max(s.line2, 19); if (s.alerts.length > 2) errors.push(`${w}: at most 2 alerts`); s.alerts.forEach((a) => { max(a.big, 10); max(a.small, 20); }); }
@@ -60,6 +85,7 @@ export const checkTiming = (reel) => {
     const late = (at, what) => { if (at > s.frames - 25) errors.push(`scene ${i + 1} (${s.type}): "${what}" appears too close to the end`); };
     if (s.type === 'hook') s.alerts.forEach((a) => late(a.at, a.big));
     if (s.type === 'compare') s.rows.forEach((r) => late(r.at, r.label));
+    if (s.type === 'screen') s.items.forEach((x) => late(Math.max(x.at, x.tap ?? 0), x.text));
     if (s.type === 'skit' && s.loginAt) late(s.loginAt, 'Login OK');
     if (s.type === 'skit' && s.askAt) late(s.askAt, '?');
     if (s.type === 'skit' && s.bankAt) late(s.bankAt + 48, `+ ${s.amount}`);

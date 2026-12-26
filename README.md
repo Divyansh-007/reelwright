@@ -25,7 +25,7 @@ Reelwright is for people who explain things: developers, teachers and anyone who
 - **Five looks.** Use one for the whole reel, or mix them scene by scene.
 - **Open source.** The code is MIT, so you can change it and use it for paid work. The voice has [its own terms](#licence).
 
-Version 0.6. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
+Version 0.7. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
 
 **On this page:** [Quick start](#quick-start) · [Your first reel](#your-first-reel) · [Styles](#styles) · [Scenes](#scenes) · [Timing](#timing) · [Voices](#voices) · [Sound effects](#sound-effects) · [Commands](#commands) · [Use it with Claude Code](#use-it-with-claude-code) · [Problems](#problems) · [How it works](#how-it-works) · [Contributing](#contributing) · [Licence](#licence)
 
@@ -58,6 +58,7 @@ The finished video and its cover appear in `out/`. If the reel has a caption, th
 | `examples/stale-cache.json` | A full explainer: why an app shows an old price. Works in every style |
 | `examples/lost-phone.json` | An acted story: a customer pays a shopkeeper whose phone is off |
 | `examples/skits.json` | The two other acted stories: a plane and a phone call |
+| `examples/incognito.json` | The host, all three screens, word-by-word captions and step tags, in a mix of three styles |
 | `examples/put-or-patch.json` | A side-by-side comparison in the notebook style |
 
 ## Your first reel
@@ -112,6 +113,7 @@ These settings go at the top of the file, beside `scenes`:
 | `handle` | Your page name, shown in every scene |
 | `headline` | The line that stays on top in the notebook style |
 | `caption` | Saved as a text file, ready to paste into Instagram |
+| `hostLook` | Who the [host](#the-host) is: `senior`, or `young` in a yellow hoodie |
 | `cover` | Which frame becomes the cover. There are 30 frames in a second, so 60 is two seconds in |
 | `voices` | Changes who sounds like what. See [Voices](#voices) |
 | `sayAs` | Fixes how a word is spoken, in this reel only |
@@ -149,7 +151,49 @@ To mix looks, put `"style"` inside a scene. For example, open with a cartoon and
 | `flow` | Messages travel between two or three things, such as an app and a server | `nodes`, `messages`, `notes`, `counter` |
 | `punch` | The name of the idea, the lesson and one ask | `lead`, `term`, `lines`, `linesAt`, `cta`, `ctaAt` |
 | `compare` | Two things side by side, one row at a time. Notebook only | `left`, `right`, `rows` |
+| `screen` | Things happen on a phone, a laptop or an app window, while the host explains. Notebook, big and cartoon | `device`, `title`, `items`, `host` |
 | `skit` | A short acted story. Cartoon only | `set`, and the fields below |
+
+### Screens
+
+![A laptop on a notebook page, an app window on red and a phone in a cartoon room, each with the host](docs/screens.jpg)
+
+Set `device` to `phone`, `laptop` or `window` (used if you leave it out), and give it a `title`. Then list what appears on it, in order:
+
+    "items": [
+      {"at": 0, "kind": "field", "text": "aapka@email.com"},
+      {"at": 0, "kind": "button", "text": "Login", "tap": "v0+16"},
+      {"at": "v1", "text": "Website: pehchan liya", "tone": "bad"}
+    ]
+
+| `kind` | What it draws |
+| --- | --- |
+| `row` | A line with a tick, a cross or a warning sign, from its `tone`: `good`, `bad` or `warn`. Used if you leave `kind` out |
+| `field` | A text box that types itself |
+| `button` | A button. `tap` is when the pointer presses it |
+| `load` | A progress bar that fills up in `len` frames |
+| `big` | One large word or number |
+| `in`, `out` | Chat messages, received and sent |
+| `alert` | A notification that drops in over the rest |
+
+A phone holds up to 6 items, and the other two hold 4. Alerts don't count. In the big style the background turns red after a `bad` item and green after a `good` one.
+
+### The host
+
+![The two hosts, each with six moods: explain, point, shock, think, wink and no](docs/host.jpg)
+
+The host is one large character who talks to the viewer and moves when the senior speaks. Every `screen` scene has the host. In the notebook style, any other scene can have the host too, in place of the small people. List the moods and when they start:
+
+    "host": [{"at": 0, "mood": "point"}, {"at": "v1", "mood": "shock"}]
+
+The moods are `explain`, `point`, `shock`, `think`, `wink` and `no`.
+
+### Captions and step tags
+
+- **Word-by-word captions.** In `screen` scenes, the caption grows as the words are spoken. Put stars around the key word to box it: `"show": "Sirf *aadha* sach hai."` Stars also work in notebook captions and in skits.
+- **Step tag.** `"step": "2/4"` or `"step": "2/4 Laptop"` shows how far along the story is. It works in `screen` scenes and in the notebook style.
+
+### Skits
 
 A skit happens in one of three places:
 
@@ -165,7 +209,7 @@ A skit happens in one of three places:
 
 ## Timing
 
-You never need to count seconds. Any field named `at`, or ending in `At`, can point to a spoken line:
+You never need to count seconds. Any field named `at` or `tap`, or ending in `At`, can point to a spoken line:
 
 - `"v0"` is when the first line of that scene starts, and `"v1"` is the second.
 - `"v1+15"` is 15 frames after that, which is half a second.
@@ -181,7 +225,7 @@ Each voice line says who is speaking and what they say:
 
 - **`who`** is `senior`, `junior`, `interviewer` or `vendor`.
 - **`say`** is what you hear. Write Hindi words in Devanagari and English words in English letters, because the voice reads them better that way.
-- **`show`** is the caption, in Roman letters. The notebook style and the skits use it.
+- **`show`** is the caption, in Roman letters. The notebook style, the screens and the skits use it.
 - **`speed`** and **`pause`** are optional. `"speed": 0.95` suits an explanation.
 
 There are ten voices, numbered 1 to 10. The senior and the vendor use 8, the junior 5 and the interviewer 2. To hear another one:
@@ -253,7 +297,7 @@ For anything else, [open an issue](https://github.com/Divyansh-007/reelwright/is
 | `examples/` | Reels to learn from and copy |
 | `reels/` | Your own reels. Ignored by Git |
 | `out/` | Finished videos, covers, captions and test pictures. Ignored by Git |
-| `src/styles/` | One file for each look, plus the cartoon people, places and props |
+| `src/styles/` | One file for each look, plus the host, the screens and the cartoon people, places and props |
 | `src/lexicon.json` | How to say words the voice gets wrong |
 | `src/check.mjs` | The rules a script must pass |
 | `test/` | Tests. Run them with `npm test` |
@@ -264,6 +308,7 @@ Ideas, bug reports and pull requests are welcome. Good places to start:
 
 - a better spelling for a word the voice gets wrong, in `src/lexicon.json`
 - a new person, place or prop, in `src/styles/cartoon-parts.js`
+- a new mood for the host, in `src/styles/host.js`, or something new for a screen to show, in `src/styles/screen.js`
 - a new style, as one file in `src/styles/`
 
 Please run `npm test`, attach a still of anything you drew, and update this page if you changed how something works. New fonts, sounds and artwork need a licence that lets everyone reuse them.
