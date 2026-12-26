@@ -1,10 +1,11 @@
 // Cartoon: people who talk and react, in drawn places. The skit scene is a short acted story and only exists here.
-import {antonAdvance, clamp, last, live, ramp, svg, talkOf} from './kit.js';
-import {C, O, back, board, burst, cabin, call, codePhone, coin, defs, key, letter, line, person, phone, phoneBack, places, propFor, props, skyBank, stall, at, words} from './cartoon-parts.js';
+import {antonAdvance, clamp, last, lit, live, mouthOf, ramp, svg} from './kit.js';
+import {C, O, back, board, burst, cabin, call, codePhone, coin, defs, edges, key, letter, line, person, phone, phoneBack, places, propFor, props, skyBank, stall, at, words} from './cartoon-parts.js';
 import {screenScene} from './screen.js';
+import {room} from './light.js';
 
 const tone = (t) => ({bad: C.red, good: C.green, warn: C.yellow})[t] ?? C.white;
-const says = (s, f, who) => talkOf(s, who).some(([a, b]) => f >= a + 2 && f < b - 3);
+const says = (s, f, who) => mouthOf(s, f, who);
 const pop = (f, from, len = 9) => back((f - from) / len);
 const shake = (f, from) => f >= from && f < from + 10 ? Math.sin(f * 2.6) * 10 : 0;
 const page = (inner) => svg(defs + inner);
@@ -25,7 +26,7 @@ const plane = (s, f) => {
   return page(`<g transform="translate(540 960) scale(${zoom}) translate(-540 ${sway - 960})">${cabin.behind(f)}
     ${person(f, {who: 'senior', x: 790, y: 1200, turn: key(f, [[0, -.2], [ok, -.2], [ok + 14, -.8]]), left: [-130, 230], right: [120, 230], talk: false, down: key(f, [[0, .8], [ok, .8], [ok + 10, 0]]), brow: fear * .7})}
     ${person(f, {who: 'junior', x: 290, y: 1200 - hop, turn: key(f, [[0, .7], [ok, .7], [ok + 14, .2], [ok + 44, .2], [ok + 58, .8]]), left: key(f, [[0, [-60, 230]], [ok, [-60, 230]], [ok + 10, [-130, -110]], [ok + 44, [-130, -110]], [ok + 58, [-60, 230]]]), bendL: key(f, [[ok, 40], [ok + 10, -60], [ok + 44, -60], [ok + 58, 40]]), right: R, bendR: 50, talk: says(s, f, 'junior'), brow: fear + .2, mood: 0, down: key(f, [[0, .4], [ok, .4], [ok + 10, 0]]), hold: phone(f, R[0] + 8, R[1] - 42, 8, 'paid')})}
-    ${cabin.front(f, f >= ok)}</g>
+    ${cabin.front(f, f >= ok)}</g>${edges}
     ${f < show || big < .02 ? '' : at(690, 960, codePhone(f, s.code, s.app ?? 'Authenticator'), .95 * big * pop(f, show, 11), 3)}
     ${f < ok ? '' : board(446, 1290, 400, 140, '#22b573', words('Login OK', {x: 200, y: 70, w: 350, h: 120, max: 92, stroke: 14}), pop(f, ok))}${burst(620, 1300, f, ok)}${spoken(s, f, 430)}`);
 };
@@ -36,7 +37,7 @@ const phoneCall = (s, f) => {
   return page(`${call.left()}${call.right(f)}
     ${person(f, {who: 'mummy', x: 255, y: 1220, s: .96, turn: key(f, [[ask, .35], [ask + 14, .8]]), left: [-120, 240], right: [150, -96], bendR: 74, talk: false, brow: .9, mood: .8, down: key(f, [[0, 0], [40, .5], [ask, 0]]), hold: phoneBack(146, -140, 10)})}
     ${person(f, {who: 'junior', x: 800, y: 1220 - hop, s: .96, turn: key(f, [[0, -.3], [ask, -.3], [ask + 12, -.7]]), left: key(f, [[ask + 10, [-140, 240]], [ask + 22, [-170, 40]]]), right: R, bendR: -70, talk: says(s, f, 'junior'), brow: puzzled, shock: puzzled * .45, mood: puzzled * .4, down: key(f, [[0, .9], [ask - 4, .9], [ask + 10, 0]]), hold: at(R[0] - 4, R[1] - 60, phone(f, 0, 0, -6, 'dead'), 1.25)})}
-    ${call.front()}
+    ${call.front()}${edges}
     ${[0, 1].map((i) => line(`M${420 + i * 26} ${1010 - i * 22} q30 ${34 + i * 22} 0 ${68 + i * 44}`, C.yellow, wave > i * 8 ? 10 : 0)).join('')}
     ${bubble(f, -20, 60, 640, 560, 190, 90, s.message)}
     ${f < ask + 16 ? '' : at(706, 790, words('?', {x: 0, y: 0, w: 200, h: 220, max: 190, color: C.yellow, stroke: 24}), pop(f, ask + 16, 11), Math.sin(f / 9) * 8)}${spoken(s, f, 430)}`);
@@ -61,7 +62,7 @@ const shopStall = (s, f) => {
   const now = last(s.voice, f) ?? s.voice[0], show = now.show ?? '';
   const above = now.at > up;
   const caption = !show || (f > up && !above) ? '' : title(s, f, now, {x: 540, y: above ? 1330 : 345, w: above ? 760 : 940, h: 260, max: 112});
-  return page(`<g transform="translate(540 960) scale(${cam[2]}) translate(${-cam[0]} ${-cam[1]})">${places.street(f)}${f > up ? skyBank(f, s.bank ?? 'BANK', land) : ''}${f < up + 40 ? stall.behind() + keeper + (dead > .5 ? at(770 + V[0] + nod, 960 + V[1] - 108, phone(f, 0, 0, -8 + nod, 'dead')) : '') + stall.front(f, s.sign ?? 'CHAI') + customer : ''}${money}${burst(540, -930, f, land)}${plus}</g>${caption}`);
+  return page(`<g transform="translate(540 960) scale(${cam[2]}) translate(${-cam[0]} ${-cam[1]})">${places.street(f)}${f > up ? skyBank(f, s.bank ?? 'BANK', land) : ''}${f < up + 40 ? stall.behind() + keeper + (dead > .5 ? at(770 + V[0] + nod, 960 + V[1] - 108, phone(f, 0, 0, -8 + nod, 'dead')) : '') + stall.front(f, s.sign ?? 'CHAI') + customer : ''}${money}${burst(540, -930, f, land)}${plus}</g>${edges}${caption}`);
 };
 
 const skit = (s, f) => ({plane, call: phoneCall})[s.set]?.(s, f) ?? shopStall(s, f);
@@ -78,9 +79,9 @@ const bubble = (f, from, x, y, w, h, tail, text) => f < from ? '' : at(x + w / 2
 
 const talk = (s, f) => {
   const st = s.stamp, fear = key(f, [[st.at, 0], [st.at + 8, 1]]);
-  return page(at(shake(f, st.at), 0, `${places.room(f)}
+  return page(at(shake(f, st.at), 0, `${places.room(f)}${edges}
   ${person(f, {who: 'interviewer', x: 780, y: 1160, s: 1.12, turn: -.6, left: key(f, [[0, [-190, 60]], [s.answerAt - 6, [-190, 60]], [s.answerAt + 6, [-130, 200]]]), right: [130, 220], talk: says(s, f, 'interviewer'), brow: key(f, [[st.at, 0], [st.at + 8, .8]]), mood: fear * .6})}
-  <path d="M470 1420 H1140 V1500 H470Z" fill="#8a5230" stroke="${O}" stroke-width="10"/><path d="M510 1500 H1140 V1960 H510Z" fill="#6d3f26" stroke="${O}" stroke-width="10"/>
+  <path d="M470 1420 H1140 V1500 H470Z" fill="url(#wood)" stroke="${O}" stroke-width="10"/><path d="M510 1500 H1140 V1960 H510Z" fill="url(#desk)" stroke="${O}" stroke-width="10"/>
   ${person(f, {who: 'junior', x: 270, y: 1240, s: 1.12, legs: true, turn: .6, left: key(f, [[st.at, [-150, 240]], [st.at + 10, [-100, -120]]]), bendL: key(f, [[st.at, 40], [st.at + 10, -70]]), right: key(f, [[s.answerAt - 6, [140, 240]], [s.answerAt + 6, [200, -20]], [st.at, [200, -20]], [st.at + 8, [150, 200]]]), bendR: 50, talk: says(s, f, 'junior'), shock: fear})}
   ${bubble(f, -20, 70, 235, 940, 270, 230, s.question)}${bubble(f, s.answerAt, 70, 590, 640, 190, -120, s.answer)}
   ${f < st.at ? '' : at(455, 1322, `<rect x="-385" y="-126" width="770" height="252" rx="24" fill="#d6322c" stroke="${O}" stroke-width="12"/>${words(st.big, {x: 0, y: -34, w: 700, h: 160, max: 136, stroke: 18})}${words(st.small, {x: 0, y: 78, w: 700, h: 76, max: 58, color: C.yellow, stroke: 12})}`, 1 + .5 * (1 - ramp(f, st.at, 7)), -4)}`));
@@ -93,7 +94,7 @@ const flow = (s, f) => {
   const nodes = s.nodes.map((name, i) => {
     const live = m && (m.from === i || m.to === i), jump = m && m.to === i && !m.lost ? Math.max(0, Math.sin(clamp((f - m.at - (m.from === m.to ? 0 : 17)) / 12) * Math.PI)) : 0;
     const draw = props[s.icons?.[i] ?? propFor(name)] ?? props.server;
-    return `<ellipse cx="${xs[i]}" cy="${base + 4}" rx="150" ry="20" fill="#000" opacity=".35"/><g transform="translate(${xs[i]} ${base}) scale(${(1 + jump * .06) * pop(f, i * 3 - 12)} ${(1 - jump * .09) * pop(f, i * 3 - 12)})">${draw(f)}</g>
+    return `<ellipse cx="${xs[i]}" cy="${base + 4}" rx="150" ry="20" fill="#000" opacity=".35"/><g transform="translate(${xs[i]} ${base}) scale(${(1 + jump * .06) * pop(f, i * 3 - 12)} ${(1 - jump * .09) * pop(f, i * 3 - 12)})">${lit(draw(f))}</g>
       ${board(xs[i] - 142, base + 20, 284, 88, live ? C.yellow : '#fff3da', words(name, {x: 142, y: 44, w: 250, h: 80, max: 60, color: O, stroke: 0}))}`;
   }).join('');
   let packet = '';
@@ -103,9 +104,9 @@ const flow = (s, f) => {
     const gone = !m.lost && t >= 1, thing = m.coin ? coin(x, y, .85, f * .3 * (t < 1)) : letter(x, y, .95, Math.sin(f / 3) * 8);
     packet = path + (gone ? burst(b, 540, f, m.at + 20, 18) : thing) + (m.lost && t >= 1 ? at(x, y, line('M-44 -44 L44 44 M44 -44 L-44 44', O, 34) + line('M-44 -44 L44 44 M44 -44 L-44 44', '#ff5a4a', 18), pop(f, m.at + 20)) : '');
   }
-  const point = key(f, [[0, [150, 180]], [10, [190, -70]]]), speaking = says(s, f, 'senior');
+  const point = key(f, [[0, [150, 180]], [10, [190, -70]]]), mouth = says(s, f, 'senior'), speaking = mouth ? 1 : 0;
   return page(`${places.plaza(f, base)}${nodes}${packet}
-  ${person(f, {who: 'senior', x: 200, y: 1300, s: 1.05, legs: true, turn: .5, right: [point[0] + Math.sin(f / 8) * 10 * speaking, point[1] + Math.sin(f / 6) * 14 * speaking], bendR: 50, left: [-130, 230], talk: speaking, brow: speaking ? .3 : 0})}
+  ${person(f, {who: 'senior', x: 200, y: 1300, s: 1.05, legs: true, turn: .5, right: [point[0] + Math.sin(f / 8) * 10 * speaking, point[1] + Math.sin(f / 6) * 14 * speaking], bendR: 50, left: [-130, 230], talk: mouth, brow: speaking ? .3 : 0})}
   ${note ? words(note.text, {x: 540, y: 290, w: 940, h: 170, max: 88, color: tone(note.tone), stroke: 20, pop: .7 + .3 * pop(f, note.at)}) : ''}
   ${m ? board(410, 985, 440, 215, '#fff', words(m.text, {x: 220, y: 108, w: 390, h: 190, max: 100, color: m.tone === 'bad' ? '#c9281e' : m.tone === 'good' ? '#13804f' : O, stroke: 0}), pop(f, m.at)) : ''}
   ${total ? board(410, 1225, 440, 195, total.tone ? tone(total.tone) : C.yellow, words(total.text, {x: 220, y: 98, w: 390, h: 170, max: 84, color: O, stroke: 0}), pop(f, total.at)) : ''}`);
@@ -118,7 +119,7 @@ const punch = (s, f) => page(`${places.plaza(f, 1130)}<rect width="1080" height=
   ${s.lines.map((l, i) => { const from = (s.linesAt ?? 34) + i * 30; return f < from ? '' : words(l, {x: i ? 630 : 700, y: 835 + i * Math.min(105, 230 / s.lines.length), w: i ? 440 : 600, h: Math.min(100, 215 / s.lines.length), max: 70, color: i === s.lines.length - 1 ? C.yellow : C.white, stroke: 16, pop: .7 + .3 * pop(f, from)}); }).join('')}
   ${f < s.ctaAt ? '' : board(440, 1190, 410, 230, C.yellow, words(s.cta, {x: 205, y: 115, w: 360, h: 200, max: 84, color: O, stroke: 0}), pop(f, s.ctaAt))}`);
 
-const screen = screenScene((s, f) => ({back: `${defs}${places.room(f)}`, step: {ink: C.white, fill: C.yellow, on: O}, caption: {...outlined, ink: C.white, max: 112}}));
+const screen = screenScene((s, f) => ({back: room(f), rim: '#9fd0ff', step: {ink: C.white, fill: C.yellow, on: O}, caption: {...outlined, ink: C.white, max: 112}}));
 
 export const background = '#1a1246';
 export const text = `color:${C.white};font-family:Anton;font-weight:400`;

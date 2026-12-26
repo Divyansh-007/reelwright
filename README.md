@@ -25,7 +25,7 @@ Reelwright is for people who explain things: developers, teachers and anyone who
 - **Five looks.** Use one for the whole reel, or mix them scene by scene.
 - **Open source.** The code is MIT, so you can change it and use it for paid work. The voice has [its own terms](#licence).
 
-Version 0.7. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
+Version 0.8. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
 
 **On this page:** [Quick start](#quick-start) · [Your first reel](#your-first-reel) · [Styles](#styles) · [Scenes](#scenes) · [Timing](#timing) · [Voices](#voices) · [Sound effects](#sound-effects) · [Commands](#commands) · [Use it with Claude Code](#use-it-with-claude-code) · [Problems](#problems) · [How it works](#how-it-works) · [Contributing](#contributing) · [Licence](#licence)
 
@@ -130,9 +130,11 @@ From left to right:
 | --- | --- | --- |
 | `chalk` | Hand-drawn chalkboard with simple faces | A classroom feel |
 | `code` | Dark code editor, with review comments and a debugger | Developer topics |
-| `big` | Poster type that fills the screen, on bright colours | Short, punchy points |
-| `cartoon` | Drawn people and places. They talk, react and send each other money and letters | Everyday stories |
-| `notebook` | Exercise book page. The headline stays on top, a diagram fills in step by step, and people talk below with captions | Explaining step by step |
+| `big` | Poster type on light rays and comic dots. The colour bursts to red when something breaks and to green when it is fixed | Short, punchy points |
+| `cartoon` | People and places with light and shadow. They talk, react and send each other money and letters | Everyday stories |
+| `notebook` | A real-looking spiral notebook. The headline stays on top, a diagram fills in step by step, and people talk below with captions | Explaining step by step |
+
+In the last three, everyone's lips follow the sound of their recorded voice, with nothing to set up.
 
 The same script works in all five, so you can compare them without changing the file:
 
@@ -297,7 +299,7 @@ For anything else, [open an issue](https://github.com/Divyansh-007/reelwright/is
 | `examples/` | Reels to learn from and copy |
 | `reels/` | Your own reels. Ignored by Git |
 | `out/` | Finished videos, covers, captions and test pictures. Ignored by Git |
-| `src/styles/` | One file for each look, plus the host, the screens and the cartoon people, places and props |
+| `src/styles/` | One file for each look, plus the host, the screens, the lighting and the cartoon people, places and props |
 | `src/lexicon.json` | How to say words the voice gets wrong |
 | `src/check.mjs` | The rules a script must pass |
 | `test/` | Tests. Run them with `npm test` |

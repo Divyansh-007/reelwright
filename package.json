@@ -1,6 +1,6 @@
 {
   "name": "reelwright",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Turn one script file into a finished vertical reel, with free and open-source tools.",
   "license": "MIT",

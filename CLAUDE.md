@@ -24,7 +24,7 @@ A shape that works: hook > talk > flow showing the failure > flow showing the fi
 - Each style is one file in `src/styles/` that draws all four scene types, and is listed in `src/draw.js` and `src/check.mjs`. Text sizes come from `fit`, so check long text with `stills`.
 - In the cartoon style, a flow draws each node as a prop, guessed from its name. Override with `icons`: bank, phone, qr, office, server, database, box, shop, tower. A message with `coin: true` sends money instead of a letter, so use it only where money really moves.
 - The notebook style shows the reel's `headline` on every talk, flow and compare scene, unless the scene has its own. Give each voice line a `show`: it becomes the captions. Put *stars* around one key word in a line to box it, also in `screen` scenes and skits. In its flows, a box on a node adds a row to that card, and `row` (from 0) replaces a row instead. It takes up to 12 messages.
-- People, places and props for cartoons are in `src/styles/cartoon-parts.js`, the host is in `host.js` and the screens are in `screen.js`. Add new ones there so every reel can use them.
+- People, places and props for cartoons are in `src/styles/cartoon-parts.js`, the host is in `host.js`, the screens are in `screen.js` and the lit backgrounds are in `light.js`. Wrap a new prop or person in `lit` from `kit.js`, so it gets the same light and shadow. Lips come from the voice recording through `mouthOf`. Add new ones there so every reel can use them.
 - A new font also goes in `FONTS` in `src/project.mjs` and in `src/stage.js`. It must have the ₹ sign and an open licence.
 
 ## Voice
