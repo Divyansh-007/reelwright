@@ -25,7 +25,7 @@ Reelwright is for people who explain things: developers, teachers and anyone who
 - **Five looks.** Use one for the whole reel, or mix them scene by scene.
 - **Open source.** The code is MIT, so you can change it and use it for paid work. The voice has [its own terms](#licence).
 
-Version 0.9. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
+Version 0.10. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
 
 **On this page:** [Quick start](#quick-start) · [Your first reel](#your-first-reel) · [Styles](#styles) · [Scenes](#scenes) · [Timing](#timing) · [Voices](#voices) · [Sound effects](#sound-effects) · [Commands](#commands) · [Use it with Claude Code](#use-it-with-claude-code) · [Problems](#problems) · [How it works](#how-it-works) · [Contributing](#contributing) · [Licence](#licence)
 
@@ -206,7 +206,7 @@ A skit happens in one of four places:
 | `stall` | A customer pays, the shopkeeper's phone is off, and the money reaches the bank. Used if you leave `set` out | `amount`, `paidAt`, `sign`, `bank`, `phoneOffAt`, `shockAt`, `bankAt` |
 | `plane` | Someone logs in while their phone is in airplane mode | `code`, `codeAt`, `loginAt`, `app` |
 | `call` | A mother calls a phone that is switched off, and its owner wonders how the network knew | `message`, `askAt` |
-| `match` | Two neighbours watch the same cricket match. The TV's result fills the stadium in huge letters, while the phone in front is still behind | `tv` and `phone`, each a list of `at` and `show` (`run`, `six` or `out`), and `netAt` for a fast network badge |
+| `match` | Two neighbours watch the same cricket match. The TV's result fills the stadium in huge letters, while the phone in front is still behind | `tv` and `phone`, each a list of `at` and `show` (`run`, `six` or `out`), `netAt` for a fast network badge, and `faces`, a list of `at`, `who` and `mood` (`joy`, `confused`, `sad`, `smug` or `calm`) |
 
 [CLAUDE.md](CLAUDE.md) lists every field, and the examples show them in use.
 
@@ -245,7 +245,7 @@ That saves `out/say.wav`. To use it in a reel, add this at the top of the file:
 
 ## Sound effects
 
-Any scene can play `coin`, `ding`, `pop`, `whoosh` or `wrong`:
+Any scene can play `cheer`, `coin`, `ding`, `pop`, `whoosh` or `wrong`:
 
     "sfx": [{"at": "v1", "sound": "ding", "volume": 0.25}]
 

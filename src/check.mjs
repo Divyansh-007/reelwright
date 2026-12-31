@@ -7,14 +7,14 @@ import {deviceNames, kindNames} from './styles/screen.js';
 export {deviceNames, kindNames, lookNames, moodNames};
 
 const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows'], screen: ['title', 'items', 'voice']};
-export const soundNames = ['coin', 'ding', 'pop', 'whoosh', 'wrong'];
+export const soundNames = ['cheer', 'coin', 'ding', 'pop', 'whoosh', 'wrong'];
 const sets = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt'], call: ['message', 'askAt'], match: ['tv', 'phone']};
 export const sceneNames = Object.keys(need);
 export const setNames = Object.keys(sets);
 export const styleNames = ['chalk', 'code', 'big', 'cartoon', 'notebook'];
 const hosted = ['notebook', 'big', 'cartoon'];
 const people = ['senior', 'junior', 'interviewer', 'vendor', 'neighbour'];
-const matchShows = ['run', 'six', 'out'];
+const matchShows = ['run', 'six', 'out'], feelings = ['joy', 'confused', 'sad', 'smug', 'calm'];
 
 // Problems in the script file itself, before any voice is made.
 export const checkScript = (reel) => {
@@ -41,6 +41,7 @@ export const checkScript = (reel) => {
       if (!wants) errors.push(`${w}: set "${s.set}" does not exist, use ${setNames.join(', ')}`);
       else for (const k of wants) if (s[k] === undefined) errors.push(`${w}: missing ${k}`);
       if (s.set === 'match') for (const k of wants) for (const x of s[k]?.length ? s[k] : [{}]) if (!matchShows.includes(x.show) || x.at === undefined) errors.push(`${w}: "${k}" is a list of {at, show}, and show is ${matchShows.join(', ')}`);
+      for (const x of s.faces ?? []) if (s.set !== 'match' || !['neighbour', 'junior'].includes(x.who) || !feelings.includes(x.mood) || x.at === undefined) errors.push(`${w}: "faces" is for the match skit, a list of {at, who, mood}. who is neighbour or junior, and mood is ${feelings.join(', ')}`);
       max(s.code, 10); max(s.message, 20); max(s.app, 16); max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show && captionWords(v.show).map((k) => k.t).join(' '), 44));
     }
     if (s.type === 'compare') {

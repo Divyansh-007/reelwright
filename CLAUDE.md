@@ -9,14 +9,14 @@ One reel is one JSON file. Write JSON first. Change `src/` only when a reel need
 - `punch`: lead, term, lines, linesAt, cta, ctaAt. In the notebook style the last line is red; `linesTone` changes that.
 - `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Each voice line can have `show`, its caption, and `tone`. Leave out phoneOffAt, shockAt or bankAt to skip that part.
 - `skit` with `"set": "plane"`: someone logs in with airplane mode on. code, codeAt, loginAt, app. The default set is `stall`.
-- `skit` with `"set": "match"`: two neighbours watch the same cricket match, one on TV and one on a phone that runs behind. tv and phone are lists of {at, show}, and show is run, six or out. netAt drops a fast network badge on the phone. The only skit where `neighbour` can speak.
+- `skit` with `"set": "match"`: two neighbours watch the same cricket match, one on TV and one on a phone that runs behind. tv and phone are lists of {at, show}, and show is run, six or out. netAt drops a fast network badge on the phone. faces is a list of {at, who, mood} for how neighbour and junior act: joy, confused, sad, smug or calm. Without it they follow their own screen. The only skit where `neighbour` can speak.
 - `skit` with `"set": "call"`: Mummy calls a phone that is switched off. message, which she hears, and askAt, when its owner looks up puzzled.
 - `compare`, notebook only: left, right, up to 4 rows {at, label, left, right, leftTone, rightTone}.
 - `screen`, in notebook, big and cartoon: device (phone, laptop, window), title, items {at, text, kind, tone}, up to 6 on a phone and 4 on the others. Kinds: row (default), field (types itself), button (`tap` is when it is pressed), load (`len` frames to fill), big, in and out (chat), alert (drops in over the rest, not counted). The host is always there.
 - `host`: a list of {at, mood} for the large host. Moods: explain, point, shock, think, wink, no. Works in `screen` and in every notebook scene, where it replaces the small people. The host moves only when `senior` speaks, so keep the small people for conversations. `hostLook` on the reel picks senior (default) or young.
 - `step`: "2/4" or "2/4 Laptop", for `screen` and notebook scenes. Use the same total in every scene that has one.
 - tone: plain, warn, bad, good.
-- Any scene can have `sfx`: a list of {at, sound, volume?}. Sounds: coin, ding, pop, whoosh, wrong.
+- Any scene can have `sfx`: a list of {at, sound, volume?}. Sounds: cheer (a crowd), coin, ding, pop, whoosh, wrong.
 
 A shape that works: hook > talk > flow showing the failure > flow showing the fix > punch. Keep it 20 to 35 seconds, with one idea and one ask.
 

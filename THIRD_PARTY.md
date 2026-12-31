@@ -1,6 +1,6 @@
 # Tools this project uses
 
-Apart from five short sound effects, none of these are copied into this repository. They are downloaded during setup.
+Apart from short sound effects, none of these are copied into this repository. They are downloaded during setup.
 
 | Tool | Used for | Licence |
 | --- | --- | --- |
@@ -17,3 +17,5 @@ Apart from five short sound effects, none of these are copied into this reposito
 Supertonic 3 allows commercial use, but its OpenRAIL-M licence bans some uses, such as harming people or impersonating someone without consent. The same limits apply to anyone you pass the model to. Read the full licence on the model's page before you use the voice.
 
 HyperFrames can report usage data to its maker. This project switches that off when it runs HyperFrames.
+
+`src/sounds/cheer.mp3` was made for this project from noise and reshaped Supertonic voices.
