@@ -192,7 +192,7 @@ The moods are `explain`, `point`, `shock`, `think`, `wink` and `no`.
 
 ### Captions and step tags
 
-- **Word-by-word captions.** In `screen` scenes, the caption grows as the words are spoken. Put stars around the key word to box it: `"show": "Sirf *aadha* sach hai."` Stars also work in notebook captions and in skits.
+- **Word-by-word captions.** In `screen` scenes, the caption grows as the words are spoken. Put stars around the key word to box it: `"show": "Sirf *aadha* sach hai."` Stars also work in notebook captions and in skits. A caption can take two lines: the phone, laptop or window stays below it, even when the camera moves in.
 - **Step tag.** `"step": "2/4"` or `"step": "2/4 Laptop"` shows how far along the story is. It works in `screen` scenes and in the notebook style.
 
 ### Skits

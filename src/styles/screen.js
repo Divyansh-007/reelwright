@@ -56,9 +56,9 @@ export const deviceNames = Object.keys(devices);
 // theme: back draws the background. The rest are the colours and letters of the caption and the step tag.
 export const screenScene = (theme) => (s, f) => {
   const t = theme(s, f), d = devices[s.device ?? 'window'], [x, y, size] = d.host, v = last((s.voice ?? []).filter((v) => v.show), f) ?? s.voice?.find((v) => v.show);
-  // The camera drifts in slowly, and jumps closer when the host is shocked.
+  // The camera drifts in slowly, and jumps closer when the host is shocked. The device keeps its top edge in place, clear of the caption.
   const hit = (s.host ?? []).findLast((m) => m.mood === 'shock' && f >= m.at), n = hit ? f - hit.at : -1, push = 1 + .035 * Math.min(1, f / Math.max(60, s.frames ?? 120)) + (n >= 0 ? .05 * (1 - Math.exp(-n / 3)) : 0) + .05 * Math.exp(-f / 3.2) * (s.first ? 0 : 1), shake = n >= 0 && n < 12 ? Math.sin(n * 2.4) * 9 * (1 - n / 12) : 0;
-  const cam = (k, inner) => `<g transform="translate(${540 + shake * k} 960) scale(${1 + (push - 1) * k}) translate(-540 -960)">${inner}</g>`, [gx, gy, gr] = d.light;
+  const cam = (k, inner, y = 960) => `<g transform="translate(${540 + shake * k} ${y}) scale(${1 + (push - 1) * k}) translate(-540 ${-y})">${inner}</g>`, [gx, gy, gr] = d.light;
   return svg(`${metal}${cam(.45, t.back)}${v ? live(v, f, {x: 540, y: 400, w: 920, h: 210, max: 104, ...t.caption, still: s.first && v === s.voice[0]}) : ''}${s.step ? stepTag(s.step, t.step) : ''}
-    ${t.glow === false ? '' : `<ellipse cx="${gx}" cy="${gy}" rx="${gr}" ry="${gr * .8}" fill="url(#dGlow)" opacity="${.8 + .08 * Math.sin(f / 9)}"/>`}${cam(.7, `<g font-family="'Baloo 2'" font-weight="700">${d.draw(s, f)}</g>`)}${cam(1.25, host(f, {x, y, s: size, moods: s.host, mouth: mouthOf(s, f) || undefined, look: s.hostLook, rim: t.rim, sticker: t.sticker}))}`);
+    ${t.glow === false ? '' : `<ellipse cx="${gx}" cy="${gy}" rx="${gr}" ry="${gr * .8}" fill="url(#dGlow)" opacity="${.8 + .08 * Math.sin(f / 9)}"/>`}${cam(.7, `<g font-family="'Baloo 2'" font-weight="700">${d.draw(s, f)}</g>`, 520)}${cam(1.25, host(f, {x, y, s: size, moods: s.host, mouth: mouthOf(s, f) || undefined, look: s.hostLook, rim: t.rim, sticker: t.sticker}))}`);
 };
