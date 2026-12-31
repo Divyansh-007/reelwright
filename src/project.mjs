@@ -10,6 +10,9 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const home = path.join(root, '.reel');
 export const modelDir = path.join(home, 'models', 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11');
 export const python = path.join(home, 'venv', 'bin', 'python');
+// Chatterbox is the second, more natural voice. It is large, so it is only installed when asked for.
+export const chatterbox = {model: path.join(home, 'models', 'chatterbox-multilingual'), python: path.join(home, 'chatterbox', 'bin', 'python')};
+export const EMOTION = .7;
 
 // Voice numbers 1 to 10. A reel can change them with "voices": {"senior": {"voice": 8, "speed": 1.12}}.
 export const VOICES = {senior: {voice: 8, speed: 1.12}, junior: {voice: 5, speed: 1.05}, interviewer: {voice: 2, speed: 1.12}, vendor: {voice: 8, speed: 1.08}, neighbour: {voice: 7, speed: 1}};
@@ -18,9 +21,11 @@ export class ReelError extends Error {}
 export const speak = (lines, sayAs = {}) => {
   if (!lines.length) return [];
   if (!fs.existsSync(python) || !fs.existsSync(modelDir)) throw new ReelError('The voice is not installed yet. Run "npm run reel -- setup" once.');
-  const job = {model: modelDir, cache: path.join(home, 'voice'), lexicon: path.join(root, 'src', 'lexicon.json'), say_as: sayAs, lines};
-  const r = spawnSync(python, [path.join(root, 'src', 'voice.py')], {input: JSON.stringify(job), encoding: 'utf8', maxBuffer: 1 << 26});
-  if (r.status !== 0) throw new ReelError(`The voice failed:\n${r.stderr || r.error}`);
+  const slow = lines.some((l) => l.engine === 'chatterbox');
+  if (slow && !fs.existsSync(path.join(chatterbox.model, 'done'))) throw new ReelError('The Chatterbox voice is not installed yet. Run "npm run reel -- setup chatterbox" once.');
+  const job = {model: modelDir, chatterbox, cache: path.join(home, 'voice'), lexicon: path.join(root, 'src', 'lexicon.json'), say_as: sayAs, lines};
+  const r = spawnSync(python, [path.join(root, 'src', 'voice.py')], {input: JSON.stringify(job), encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['pipe', 'pipe', slow ? 'inherit' : 'pipe']});
+  if (r.status !== 0) throw new ReelError(`The voice failed:\n${r.stderr || r.error || 'The reason is above.'}`);
   return JSON.parse(r.stdout.trim().split('\n').pop());
 };
 
@@ -35,7 +40,14 @@ export const load = (file, style) => {
   const lines = source.scenes.flatMap((s) => s.voice ?? []).map((l) => {
     const v = {...VOICES[l.who], ...source.voices?.[l.who]};
     if (l.audio) return {audio: path.resolve(path.dirname(file), l.audio)};
-    return {say: l.say, voice: v.voice, speed: Math.round(v.speed * (l.speed ?? 1) * 1000) / 1000, lang: source.lang ?? 'hi'};
+    const lang = source.lang ?? 'hi';
+    // Chatterbox already talks at a natural pace, so the built-in speeds are only for Supertonic.
+    if (source.engine === 'chatterbox') {
+      const speed = (source.voices?.[l.who]?.speed ?? 1) * (l.speed ?? 1), sample = v.sample && path.resolve(path.dirname(file), v.sample);
+      if (sample && !fs.existsSync(sample)) throw new ReelError(`There is no voice sample at ${sample}`);
+      return {engine: 'chatterbox', say: l.say, voice: v.voice, sample, emotion: l.emotion ?? v.emotion ?? EMOTION, take: l.take ?? 1, speed: Math.round(speed * 1000) / 1000, lang};
+    }
+    return {say: l.say, voice: v.voice, speed: Math.round(v.speed * (l.speed ?? 1) * 1000) / 1000, lang};
   });
   const reel = applyTiming(source, speak(lines, source.sayAs));
   stop(checkTiming(reel));

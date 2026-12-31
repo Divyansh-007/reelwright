@@ -123,6 +123,26 @@ test('an unknown sound is refused', () => {
   bad.scenes[0].sfx = [{at: 0, sound: 'boom'}];
   assert.match(checkScript(bad).join(), /boom/);
 });
+test('acting settings need the voice that can act', () => {
+  const reel = structuredClone(source);
+  Object.assign(reel.scenes[0].voice[0], {emotion: 1.2, take: 2});
+  assert.match(checkScript(reel).join('\n'), /"emotion" needs.*\n.*"take" needs/);
+  reel.engine = 'chatterbox';
+  reel.voices = {junior: {sample: 'me.wav', emotion: .5}};
+  assert.deepEqual(checkScript(reel), []);
+  Object.assign(reel.scenes[0].voice[0], {emotion: 3, take: 0});
+  assert.match(checkScript(reel).join('\n'), /from 0.25 to 2\n.*whole number/);
+  assert.match(checkScript({...reel, engine: 'x'}).join(), /use supertonic, chatterbox/);
+});
+test('made-up sounds after a line are cut, and the line is kept', {skip: !fs.existsSync(new URL('../.reel/venv/bin/python', import.meta.url)) && 'run setup first'}, () => {
+  const code = `import sys; sys.path.insert(0, 'src')
+import numpy as np, chatterbox_voice as c
+sr = 24000; tone = lambda s: .2 * np.sin(np.arange(int(s * sr)) * .1).astype('f4'); quiet = lambda s: np.zeros(int(s * sr), 'f4')
+a = np.concatenate([tone(1), quiet(.3), tone(1), quiet(.3), tone(1)])
+print(round(len(c.cut_tail(a, sr, 1.8 * c.FRAME)) / sr, 1), round(len(c.cut_tail(a[:int(2.3 * sr)], sr, 2.2 * c.FRAME)) / sr, 1))`;
+  const r = spawnSync('.reel/venv/bin/python', ['-c', code], {cwd: new URL('..', import.meta.url), encoding: 'utf8'});
+  assert.equal(r.stdout.trim(), '2.4 2.3', r.stderr);
+});
 test('mistakes are explained', () => {
   const bad = structuredClone(source);
   bad.scenes[0].line2 = 'x'.repeat(30);

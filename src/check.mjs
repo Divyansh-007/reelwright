@@ -12,6 +12,7 @@ const sets = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt'],
 export const sceneNames = Object.keys(need);
 export const setNames = Object.keys(sets);
 export const styleNames = ['chalk', 'code', 'big', 'cartoon', 'notebook'];
+export const engineNames = ['supertonic', 'chatterbox'];
 const hosted = ['notebook', 'big', 'cartoon'];
 const people = ['senior', 'junior', 'interviewer', 'vendor', 'neighbour'];
 const matchShows = ['run', 'six', 'out'], feelings = ['joy', 'confused', 'sad', 'smug', 'calm'];
@@ -21,6 +22,13 @@ export const checkScript = (reel) => {
   if (!Array.isArray(reel.scenes) || !reel.scenes.length) return ['the reel has no scenes'];
   const errors = [];
   for (const s of [reel, ...reel.scenes]) if (s.style !== undefined && !styleNames.includes(s.style)) errors.push(`"style": "${s.style}" does not exist, use ${styleNames.join(', ')}`);
+  if (reel.engine !== undefined && !engineNames.includes(reel.engine)) errors.push(`"engine": "${reel.engine}" does not exist, use ${engineNames.join(', ')}`);
+  const acting = (o, w) => {
+    if (o.emotion !== undefined && !(o.emotion >= .25 && o.emotion <= 2)) errors.push(`${w}: "emotion" is a number from 0.25 to 2`);
+    if (o.take !== undefined && !(Number.isInteger(o.take) && o.take > 0)) errors.push(`${w}: "take" is a whole number from 1`);
+    for (const k of ['emotion', 'take', 'sample']) if (o[k] !== undefined && reel.engine !== 'chatterbox') errors.push(`${w}: "${k}" needs "engine": "chatterbox" at the top of the file`);
+  };
+  for (const [who, v] of Object.entries(reel.voices ?? {})) acting(v, `voices, ${who}`);
   if (reel.hostLook !== undefined && !lookNames.includes(reel.hostLook)) errors.push(`"hostLook": "${reel.hostLook}" does not exist, use ${lookNames.join(', ')}`);
   reel.scenes.forEach((s, i) => {
     const w = `scene ${i + 1} (${s.type})`;
@@ -32,6 +40,7 @@ export const checkScript = (reel) => {
     for (const v of s.voice ?? []) {
       if (!people.includes(v.who)) errors.push(`${w}: "who" must be ${people.join(', ')}`);
       if (v.who === 'neighbour' && s.set !== 'match') errors.push(`${w}: the neighbour only appears in the match skit`);
+      acting(v, w);
       if (!v.say && !v.audio) errors.push(`${w}: a voice line needs "say" or "audio"`);
     }
     if (s.type === 'skit') {

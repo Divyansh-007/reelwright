@@ -19,13 +19,13 @@ Free, open source, and it runs on your own computer.
 
 Reelwright is for people who explain things: developers, teachers and anyone who makes short videos in Hinglish. You write what the characters say and what appears on screen in one text file. Reelwright speaks the lines, times the animation to the voice and makes a 1080x1920 video that is ready to post.
 
-- **Free.** Every tool it uses is free. There is no account, API key, watermark or usage limit.
+- **Free.** Every tool it uses is free. There is no account, API key, visible watermark or usage limit.
 - **On your own computer.** After a one-time setup, your scripts and voice recordings stay on your machine.
 - **No editing.** The voice decides the timing. Change a line, render again, and the animation moves with it.
 - **Five looks.** Use one for the whole reel, or mix them scene by scene.
 - **Open source.** The code is MIT, so you can change it and use it for paid work. The voice has [its own terms](#licence).
 
-Version 0.10. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
+Version 0.11. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
 
 **On this page:** [Quick start](#quick-start) · [Your first reel](#your-first-reel) · [Styles](#styles) · [Scenes](#scenes) · [Timing](#timing) · [Voices](#voices) · [Sound effects](#sound-effects) · [Commands](#commands) · [Use it with Claude Code](#use-it-with-claude-code) · [Problems](#problems) · [How it works](#how-it-works) · [Contributing](#contributing) · [Licence](#licence)
 
@@ -114,6 +114,7 @@ These settings go at the top of the file, beside `scenes`:
 | `headline` | The line that stays on top in the notebook style |
 | `caption` | Saved as a text file, ready to paste into Instagram |
 | `hostLook` | Who the [host](#the-host) is: `senior`, or `young` in a yellow hoodie |
+| `engine` | Which voice model speaks: `supertonic`, used if you leave it out, or the more natural [`chatterbox`](#a-more-natural-voice) |
 | `cover` | Which frame becomes the cover. There are 30 frames in a second, so 60 is two seconds in |
 | `voices` | Changes who sounds like what. See [Voices](#voices) |
 | `sayAs` | Fixes how a word is spoken, in this reel only |
@@ -243,6 +244,31 @@ That saves `out/say.wav`. To use it in a reel, add this at the top of the file:
 
 **To use your own voice,** record a line and write `"audio": "my-line.wav"` in place of `"say"`. The path starts from the reel's folder.
 
+### A more natural voice
+
+Reelwright has two voice models. Supertonic is small and fast. [Chatterbox](https://github.com/resemble-ai/chatterbox) sounds closer to a real person and can act, but it is much larger and slower. Install it once, after the normal setup:
+
+    npm run reel -- setup chatterbox
+
+It needs Python 3.10 to 3.13, about 10 GB of free disk space and about 8 GB of free memory. Without an Nvidia graphics card, each second of speech takes roughly 5 seconds to make. Finished lines are reused, so only new or changed ones take time.
+
+Then add `"engine": "chatterbox"` at the top of a reel. These are optional:
+
+| Setting | Where | What it does |
+| --- | --- | --- |
+| `emotion` | A voice line, or a person in `voices` | How strongly the line is acted, from 0.25 to 2. It is 0.7 if you leave it out. Try 0.5 for an explanation and 1.2 for a shout |
+| `take` | A voice line | `"take": 2` says the same line again in a different way. Any whole number works |
+| `sample` | A person in `voices` | A clean recording of 5 to 10 seconds for the voice to copy, such as `"junior": {"sample": "my-voice.wav"}`. The path starts from the reel's folder |
+
+Without a `sample`, Chatterbox copies the numbered voice that the person already has. The mood of a sample carries over too, so an excited sample gives excited lines.
+
+- **Write English words in Devanagari** for Chatterbox, such as `फ़ोन` for phone.
+- **Listen to every line.** Each take is a little different, and Chatterbox can add made-up sounds after a line. Reelwright cuts those off, but it can miss one. If a line sounds wrong, change its `take`.
+- **Only copy a voice with permission.** Use your own voice, or one whose owner has agreed.
+- **Everything it says carries an inaudible watermark** that marks it as AI speech.
+
+To hear one line: `npm run reel -- say "आज तो मज़ा आ गया!" --engine chatterbox`
+
 ## Sound effects
 
 Any scene can play `cheer`, `coin`, `ding`, `pop`, `whoosh` or `wrong`:
@@ -256,6 +282,7 @@ Any scene can play `cheer`, `coin`, `ding`, `pop`, `whoosh` or `wrong`:
 | Command | What it does |
 | --- | --- |
 | `npm run reel -- setup` | Installs the voice and the browser, once |
+| `npm run reel -- setup chatterbox` | Also installs the [more natural voice](#a-more-natural-voice) |
 | `npm run reel -- check <file>` | Makes the voice and looks for mistakes, such as text that is too long |
 | `npm run reel -- stills <file> --at 2,9.5` | Saves test pictures at those seconds |
 | `npm run reel -- preview <file>` | Opens a live preview. It keeps running, and prints how to stop it |
@@ -281,6 +308,7 @@ Check the facts in any script before you post it, whoever wrote it.
 | You see | Do this |
 | --- | --- |
 | "The voice is not installed yet" | Run `npm run reel -- setup` |
+| "The Chatterbox voice is not installed yet" | Run `npm run reel -- setup chatterbox` |
 | "FFmpeg is missing" or "Python 3.10 or newer is missing" | Install it as in [Quick start](#quick-start), then run setup again |
 | "Fix these first" | The lines below it name the scene and what is wrong |
 | A word is unclear | Lower `speed` on that line, or respell the word. See [Voices](#voices) |
@@ -290,7 +318,7 @@ For anything else, [open an issue](https://github.com/Divyansh-007/reelwright/is
 ## How it works
 
 1. **Check.** The script is checked for missing fields, long text and unknown names.
-2. **Speak.** [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) speaks each line on your computer. Long pauses inside a line are shortened. Lines you haven't changed are reused, so a take you like stays the same until you delete `.reel/voice/`. Another computer will record a slightly different take.
+2. **Speak.** [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) speaks each line on your computer, or [Chatterbox](https://github.com/resemble-ai/chatterbox) does if you chose it. Long pauses inside a line are shortened. Lines you haven't changed are reused, so a take you like stays the same until you delete `.reel/voice/`. Another computer will record a slightly different take.
 3. **Time.** The length of each spoken line sets when everything moves.
 4. **Draw.** Each frame is drawn with code from its frame number, so the same script gives the same pictures.
 5. **Render.** [HyperFrames](https://github.com/heygen-com/hyperframes) and FFmpeg turn the frames and sound into a video.
@@ -318,4 +346,4 @@ Please run `npm test`, attach a still of anything you drew, and update this page
 
 ## Licence
 
-The code is [MIT](LICENSE). The voice and other tools have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). The one to know about is the voice: it can be used commercially, but not for some things, such as impersonating someone without their consent.
+The code is [MIT](LICENSE). The voice and other tools have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). The one to know about is the Supertonic voice: it can be used commercially, but not for some things, such as impersonating someone without their consent.

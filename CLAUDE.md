@@ -36,6 +36,7 @@ A shape that works: hook > talk > flow showing the failure > flow showing the fi
 - Give explanations room with `speed: 0.95`, not with silence.
 - The voice records a slightly different take on every machine. Before re-rendering an approved reel elsewhere, copy its `.reel/voice/` files too.
 - Short lines blur first when sped up. Keep them at `speed: 1` or lower, and listen to them.
+- `"engine": "chatterbox"` at the top of the reel uses the more natural voice, if `setup chatterbox` was run. Write English words in Devanagari for it. Each line can have `emotion` (0.25 to 2, usually .7) and `take` (another number gives another reading), and a person in `voices` can have a `sample` to copy. Only use a sample with its owner's permission. Listen to every line, or check it with speech-to-text: it can add sounds after a line.
 - A word sounds wrong: test spellings with `say`, then add the best one to `src/lexicon.json`.
 
 ## Rules
