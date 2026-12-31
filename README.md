@@ -25,7 +25,7 @@ Reelwright is for people who explain things: developers, teachers and anyone who
 - **Five looks.** Use one for the whole reel, or mix them scene by scene.
 - **Open source.** The code is MIT, so you can change it and use it for paid work. The voice has [its own terms](#licence).
 
-Version 0.8. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
+Version 0.9. Tested on Linux. It is made for macOS on Apple Silicon too, but nobody has confirmed it there yet, so [tell us](https://github.com/Divyansh-007/reelwright/issues) how it goes. Windows is not supported.
 
 **On this page:** [Quick start](#quick-start) · [Your first reel](#your-first-reel) · [Styles](#styles) · [Scenes](#scenes) · [Timing](#timing) · [Voices](#voices) · [Sound effects](#sound-effects) · [Commands](#commands) · [Use it with Claude Code](#use-it-with-claude-code) · [Problems](#problems) · [How it works](#how-it-works) · [Contributing](#contributing) · [Licence](#licence)
 
@@ -57,7 +57,7 @@ The finished video and its cover appear in `out/`. If the reel has a caption, th
 | --- | --- |
 | `examples/stale-cache.json` | A full explainer: why an app shows an old price. Works in every style |
 | `examples/lost-phone.json` | An acted story: a customer pays a shopkeeper whose phone is off |
-| `examples/skits.json` | The two other acted stories: a plane and a phone call |
+| `examples/skits.json` | The three other acted stories: a plane, a phone call and a cricket match |
 | `examples/incognito.json` | The host, all three screens, word-by-word captions and step tags, in a mix of three styles |
 | `examples/put-or-patch.json` | A side-by-side comparison in the notebook style |
 
@@ -197,15 +197,16 @@ The moods are `explain`, `point`, `shock`, `think`, `wink` and `no`.
 
 ### Skits
 
-A skit happens in one of three places:
+A skit happens in one of four places:
 
-![Three cartoon skits: a samosa stall, two people in a plane, and a mother calling a phone that is switched off](docs/skits.jpg)
+![Four cartoon skits: a samosa stall, two people in a plane, a mother calling a phone that is switched off, and two neighbours watching the same cricket match](docs/skits.jpg)
 
 | `set` | Story | Fields |
 | --- | --- | --- |
 | `stall` | A customer pays, the shopkeeper's phone is off, and the money reaches the bank. Used if you leave `set` out | `amount`, `paidAt`, `sign`, `bank`, `phoneOffAt`, `shockAt`, `bankAt` |
 | `plane` | Someone logs in while their phone is in airplane mode | `code`, `codeAt`, `loginAt`, `app` |
 | `call` | A mother calls a phone that is switched off, and its owner wonders how the network knew | `message`, `askAt` |
+| `match` | Two neighbours watch the same cricket match. The TV's result fills the stadium in huge letters, while the phone in front is still behind | `tv` and `phone`, each a list of `at` and `show` (`run`, `six` or `out`), and `netAt` for a fast network badge |
 
 [CLAUDE.md](CLAUDE.md) lists every field, and the examples show them in use.
 
@@ -225,12 +226,12 @@ Each voice line says who is speaking and what they say:
 
     {"who": "junior", "say": "Refund कर दो!", "show": "Refund kar do!"}
 
-- **`who`** is `senior`, `junior`, `interviewer` or `vendor`.
+- **`who`** is `senior`, `junior`, `interviewer` or `vendor`. The `match` skit also has a `neighbour`.
 - **`say`** is what you hear. Write Hindi words in Devanagari and English words in English letters, because the voice reads them better that way.
 - **`show`** is the caption, in Roman letters. The notebook style, the screens and the skits use it.
 - **`speed`** and **`pause`** are optional. `"speed": 0.95` suits an explanation.
 
-There are ten voices, numbered 1 to 10. The senior and the vendor use 8, the junior 5 and the interviewer 2. To hear another one:
+There are ten voices, numbered 1 to 10. The senior and the vendor use 8, the junior 5, the interviewer 2 and the neighbour 7. To hear another one:
 
     npm run reel -- say "App ने retry किया।" --voice 3
 

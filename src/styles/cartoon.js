@@ -1,6 +1,6 @@
 // Cartoon: people who talk and react, in drawn places. The skit scene is a short acted story and only exists here.
 import {antonAdvance, clamp, last, lit, live, mouthOf, ramp, svg} from './kit.js';
-import {C, O, back, board, burst, cabin, call, codePhone, coin, defs, edges, key, letter, line, person, phone, phoneBack, places, propFor, props, skyBank, stall, at, words} from './cartoon-parts.js';
+import {C, O, back, board, burst, cabin, call, codePhone, coin, cricket, defs, edges, key, letter, line, matchPhone, person, phone, phoneBack, places, propFor, props, skyBank, stadium, stall, at, words} from './cartoon-parts.js';
 import {screenScene} from './screen.js';
 import {room} from './light.js';
 
@@ -18,6 +18,9 @@ const spoken = (s, f, y) => {
   const now = last(s.voice, f) ?? s.voice[0];
   return now.show ? title(s, f, now, {x: 540, y, w: 940, h: 260, max: 112}) : '';
 };
+
+// The caption on a white strip, for scenes where the top belongs to one huge word.
+const strip = (now, f, still) => live(now, f, {x: 540, y: 702, w: 920, h: 142, max: 74, advance: antonAdvance, lead: 1.1, caps: true, ink: O, box: C.yellow, boxInk: O, per: 60, still});
 
 // Someone logs in on a plane while their phone is in airplane mode.
 const plane = (s, f) => {
@@ -43,6 +46,21 @@ const phoneCall = (s, f) => {
     ${f < ask + 16 ? '' : at(706, 790, words('?', {x: 0, y: 0, w: 200, h: 220, max: 190, color: C.yellow, stroke: 24}), pop(f, ask + 16, 11), Math.sin(f / 9) * 8)}${spoken(s, f, 430)}`);
 };
 
+// A neighbour celebrates what the TV shows, in huge letters, while the phone in front is still behind. Each reacts to their own screen.
+const match = (s, f) => {
+  const on = (list) => { const x = last(list, f) ?? list[0]; return {...x, n: f - x.at}; }, tv = on(s.tv), ph = on(s.phone), order = ['run', 'six', 'out'], late = order.indexOf(tv.show) > order.indexOf(ph.show);
+  const jump = (n, h) => Math.abs(Math.sin(n / 13 * Math.PI)) * h * (n < 52 ? 1 : .35), six = tv.show === 'six', wave = Math.sin(f / 3.2) * 16;
+  const sad = tv.show === 'out' ? clamp(tv.n / 8) : 0, hear = late && tv.n > 8 ? clamp((tv.n - 8) / 10) : 0, joy = ph.show === 'six' && hear < .5;
+  const L = six ? [[-190, -150 + wave], [190, -150 - wave]] : [[-150 + 40 * sad, 200 - 310 * sad], [150 - 40 * sad, 200 - 310 * sad]], bend = six ? 40 : 40 - 110 * sad;
+  const up = six ? jump(tv.n, 70) : 0, now = last(s.voice, f) ?? s.voice[0], y = 1190 - (joy ? jump(ph.n, 40) : 0), py = 1290 - (joy ? jump(ph.n, 24) : 0);
+  const word = at(540, 432, `${words({run: 'Agli ball...', six: 'SIX!', out: 'OUT!'}[tv.show], {x: 0, y: 0, w: 860, h: 360, max: tv.show === 'run' ? 130 : 290, color: tv.show === 'out' ? '#ff5a4a' : '#fff', stroke: tv.show === 'run' ? 26 : 44})}${at(-320, -118, `<rect x="-88" y="-38" width="176" height="76" rx="16" fill="${C.yellow}" stroke="${O}" stroke-width="8"/>${words('TV PE', {x: 0, y: 0, w: 150, h: 66, max: 56, color: O, stroke: 0})}`, 1, -3)}`, .5 + .5 * back((tv.n + 7) / 9) + Math.sin(f / 7) * .012, -4);
+  return page(`${stadium(f, six)}${six ? burst(540, 520, f, tv.at, 34) : ''}${word}
+    <ellipse cx="285" cy="1853" rx="${190 - up * .6}" ry="28" fill="#06301c" opacity=".4"/>${person(f, {who: 'neighbour', x: 285, y: 1170 - up, s: 1.12, legs: true, turn: sad ? .5 : .25, left: L[0], right: L[1], bendL: bend, bendR: -bend, talk: says(s, f, 'neighbour') || (six && tv.n < 40 ? [.9, .7] : false), brow: six ? .7 : sad, mood: sad, shock: sad * .4}).replace(/<ellipse cx="0" cy="610"[^>]*>/, '')}
+    ${person(f, {who: 'junior', x: 775, y, s: .8, turn: -.1 - .7 * hear, left: [-170, 120], right: [150, 120], bendL: 30, bendR: -30, talk: says(s, f, 'junior'), brow: Math.max(hear, joy ? .6 : 0), mood: hear, shock: hear * .4, down: joy ? 0 : .8 * (1 - hear)})}
+    ${matchPhone(700, py, cricket(f, ph.show, ph.n, 'phoneLive'), s.netAt !== undefined && f >= s.netAt ? pop(f, s.netAt) : 0)}${[[462, 40], [930, -6]].map(([x, d]) => `<ellipse cx="${x}" cy="${py + d}" rx="24" ry="34" fill="#c98148" stroke="${O}" stroke-width="7"/>`).join('')}
+    ${edges}${now.show ? `<rect x="50" y="616" width="980" height="172" rx="26" fill="#fff" stroke="${O}" stroke-width="10"/>${strip(now, f, now === s.voice[0])}` : ''}`);
+};
+
 // A customer pays, the shopkeeper's phone is off, and the money lands in a bank in the sky.
 const shopStall = (s, f) => {
   const paid = s.paidAt, off = s.phoneOffAt ?? NEVER, shock = s.shockAt ?? NEVER, up = s.bankAt ?? NEVER, land = up + 48;
@@ -65,7 +83,7 @@ const shopStall = (s, f) => {
   return page(`<g transform="translate(540 960) scale(${cam[2]}) translate(${-cam[0]} ${-cam[1]})">${places.street(f)}${f > up ? skyBank(f, s.bank ?? 'BANK', land) : ''}${f < up + 40 ? stall.behind() + keeper + (dead > .5 ? at(770 + V[0] + nod, 960 + V[1] - 108, phone(f, 0, 0, -8 + nod, 'dead')) : '') + stall.front(f, s.sign ?? 'CHAI') + customer : ''}${money}${burst(540, -930, f, land)}${plus}</g>${edges}${caption}`);
 };
 
-const skit = (s, f) => ({plane, call: phoneCall})[s.set]?.(s, f) ?? shopStall(s, f);
+const skit = (s, f) => ({plane, call: phoneCall, match})[s.set]?.(s, f) ?? shopStall(s, f);
 
 const hook = (s, f) => {
   const hit = s.alerts.length > 1 ? s.alerts.at(-1).at : NEVER, fear = key(f, [[hit, 0], [hit + 8, 1]]);

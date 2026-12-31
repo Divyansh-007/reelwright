@@ -9,6 +9,7 @@ One reel is one JSON file. Write JSON first. Change `src/` only when a reel need
 - `punch`: lead, term, lines, linesAt, cta, ctaAt. In the notebook style the last line is red; `linesTone` changes that.
 - `skit`, cartoon only: a customer pays at a stall, the shopkeeper's phone is off and the money lands in a bank. sign, bank, amount, paidAt, phoneOffAt, shockAt, bankAt. Each voice line can have `show`, its caption, and `tone`. Leave out phoneOffAt, shockAt or bankAt to skip that part.
 - `skit` with `"set": "plane"`: someone logs in with airplane mode on. code, codeAt, loginAt, app. The default set is `stall`.
+- `skit` with `"set": "match"`: two neighbours watch the same cricket match, one on TV and one on a phone that runs behind. tv and phone are lists of {at, show}, and show is run, six or out. netAt drops a fast network badge on the phone. The only skit where `neighbour` can speak.
 - `skit` with `"set": "call"`: Mummy calls a phone that is switched off. message, which she hears, and askAt, when its owner looks up puzzled.
 - `compare`, notebook only: left, right, up to 4 rows {at, label, left, right, leftTone, rightTone}.
 - `screen`, in notebook, big and cartoon: device (phone, laptop, window), title, items {at, text, kind, tone}, up to 6 on a phone and 4 on the others. Kinds: row (default), field (types itself), button (`tap` is when it is pressed), load (`len` frames to fill), big, in and out (chat), alert (drops in over the rest, not counted). The host is always there.
@@ -28,7 +29,7 @@ A shape that works: hook > talk > flow showing the failure > flow showing the fi
 - A new font also goes in `FONTS` in `src/project.mjs` and in `src/stage.js`. It must have the ₹ sign and an open licence.
 
 ## Voice
-- Each scene has `voice`: a list of {who, say, pause?, speed?}. who: senior (also narrator), junior, interviewer, vendor.
+- Each scene has `voice`: a list of {who, say, pause?, speed?}. who: senior (also narrator), junior, interviewer, vendor, or neighbour (match skit only).
 - Write Hindi words in Devanagari and English words in English letters: "Payment एक बार किया।"
 - The voice sets the scene length. Time things with "v0" or "v1+12": when voice line 0 or 1 starts, plus frames. `hold` adds frames at the end.
 - Keep it moving: viewers complained about silence between lines. Lines are already about 0.2 s apart, so leave `pause` out of conversation. Before a new step, a reveal or a joke use 2 to 5. Give the last scene `hold: 16`.

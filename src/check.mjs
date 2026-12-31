@@ -8,12 +8,13 @@ export {deviceNames, kindNames, lookNames, moodNames};
 
 const need = {hook: ['line1', 'line2', 'alerts'], talk: ['question', 'answer', 'answerAt', 'stamp'], flow: ['nodes', 'messages', 'notes'], punch: ['lead', 'term', 'lines', 'cta', 'ctaAt'], skit: ['voice'], compare: ['left', 'right', 'rows'], screen: ['title', 'items', 'voice']};
 export const soundNames = ['coin', 'ding', 'pop', 'whoosh', 'wrong'];
-const sets = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt'], call: ['message', 'askAt']};
+const sets = {stall: ['paidAt', 'amount'], plane: ['code', 'codeAt', 'loginAt'], call: ['message', 'askAt'], match: ['tv', 'phone']};
 export const sceneNames = Object.keys(need);
 export const setNames = Object.keys(sets);
 export const styleNames = ['chalk', 'code', 'big', 'cartoon', 'notebook'];
 const hosted = ['notebook', 'big', 'cartoon'];
-const people = ['senior', 'junior', 'interviewer', 'vendor'];
+const people = ['senior', 'junior', 'interviewer', 'vendor', 'neighbour'];
+const matchShows = ['run', 'six', 'out'];
 
 // Problems in the script file itself, before any voice is made.
 export const checkScript = (reel) => {
@@ -30,6 +31,7 @@ export const checkScript = (reel) => {
     for (const x of s.sfx ?? []) if (!soundNames.includes(x.sound)) errors.push(`${w}: sound "${x.sound}" does not exist, use ${soundNames.join(', ')}`);
     for (const v of s.voice ?? []) {
       if (!people.includes(v.who)) errors.push(`${w}: "who" must be ${people.join(', ')}`);
+      if (v.who === 'neighbour' && s.set !== 'match') errors.push(`${w}: the neighbour only appears in the match skit`);
       if (!v.say && !v.audio) errors.push(`${w}: a voice line needs "say" or "audio"`);
     }
     if (s.type === 'skit') {
@@ -38,6 +40,7 @@ export const checkScript = (reel) => {
       const wants = sets[s.set ?? 'stall'];
       if (!wants) errors.push(`${w}: set "${s.set}" does not exist, use ${setNames.join(', ')}`);
       else for (const k of wants) if (s[k] === undefined) errors.push(`${w}: missing ${k}`);
+      if (s.set === 'match') for (const k of wants) for (const x of s[k]?.length ? s[k] : [{}]) if (!matchShows.includes(x.show) || x.at === undefined) errors.push(`${w}: "${k}" is a list of {at, show}, and show is ${matchShows.join(', ')}`);
       max(s.code, 10); max(s.message, 20); max(s.app, 16); max(s.sign, 16); max(s.bank, 16); max(s.amount, 8); s.voice.forEach((v) => max(v.show && captionWords(v.show).map((k) => k.t).join(' '), 44));
     }
     if (s.type === 'compare') {

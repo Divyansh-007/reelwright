@@ -78,6 +78,16 @@ test('the call skit draws, and a missing part is named', () => {
   delete skit.scenes[0].message;
   assert.match(checkScript(skit).join(), /missing message/);
 });
+test('the match skit draws, and mistakes in it are named', () => {
+  const skit = {style: 'cartoon', scenes: [{type: 'skit', set: 'match', tv: [{at: 0, show: 'run'}, {at: 'v0', show: 'six'}, {at: 'v1', show: 'out'}], phone: [{at: 0, show: 'run'}, {at: 'v1', show: 'six'}], netAt: 'v1', voice: [{who: 'neighbour', say: 'a', show: 'a'}, {who: 'junior', say: 'b', show: 'b'}]}]};
+  assert.deepEqual(checkScript(skit), []);
+  const reel = applyTiming(skit, skit.scenes[0].voice.map(() => ({file: 'x.wav', sec: 1.4})));
+  for (let f = 0; f < totalFrames(reel); f++) assert.doesNotMatch(drawFrame(reel, f), /NaN|undefined|Infinity/, `frame ${f}`);
+  skit.scenes[0].tv[0].show = 'four';
+  delete skit.scenes[0].phone;
+  assert.match(checkScript(skit).join(), /missing phone.*show is run, six, out/);
+  assert.match(checkScript({scenes: [{type: 'skit', set: 'call', style: 'cartoon', message: 'a', askAt: 0, voice: [{who: 'neighbour', say: 'a'}]}]}).join(), /only appears in the match/);
+});
 test('screens, the host and step tags draw in each style that has them, and mistakes are named', () => {
   const reel = JSON.parse(fs.readFileSync(new URL('../examples/incognito.json', import.meta.url), 'utf8'));
   assert.deepEqual(checkScript(reel), []);
