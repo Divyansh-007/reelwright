@@ -107,6 +107,56 @@
     }
    ],
    "hold": 20
+  },
+  {
+   "type": "skit",
+   "set": "vanish",
+   "vanishAt": 0,
+   "seniorAt": "v1-5",
+   "seen": [
+    {
+     "at": "v1+18",
+     "part": "legs"
+    },
+    {
+     "at": "v2-4",
+     "part": "body"
+    },
+    {
+     "at": "v2+6",
+     "part": "head"
+    }
+   ],
+   "voice": [
+    {
+     "who": "neighbour",
+     "say": "अब मुझे कोई नहीं देख सकता!",
+     "show": "Ab mujhe koi nahi dekh sakta!"
+    },
+    {
+     "who": "senior",
+     "say": "पैर दिख रहे हैं।",
+     "show": "Pair *dikh* rahe hain",
+     "tone": "warn"
+    },
+    {
+     "who": "neighbour",
+     "say": "अरे!",
+     "show": "Arre!",
+     "pause": 10
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0,
+     "sound": "whoosh"
+    },
+    {
+     "at": "v1+18",
+     "sound": "pop"
+    }
+   ],
+   "hold": 24
   }
  ]
 }

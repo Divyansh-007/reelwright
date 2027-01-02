@@ -15,7 +15,7 @@ export const chatterbox = {model: path.join(home, 'models', 'chatterbox-multilin
 export const EMOTION = .7;
 
 // Voice numbers 1 to 10. A reel can change them with "voices": {"senior": {"voice": 8, "speed": 1.12}}.
-export const VOICES = {senior: {voice: 8, speed: 1.12}, junior: {voice: 5, speed: 1.05}, interviewer: {voice: 2, speed: 1.12}, vendor: {voice: 8, speed: 1.08}, neighbour: {voice: 7, speed: 1}};
+export const VOICES = {senior: {voice: 8, speed: 1.12}, junior: {voice: 5, speed: 1.05}, interviewer: {voice: 2, speed: 1.12}, vendor: {voice: 8, speed: 1.08}, neighbour: {voice: 7, speed: 1}, mummy: {voice: 3, speed: 1}};
 export class ReelError extends Error {}
 
 export const speak = (lines, sayAs = {}) => {

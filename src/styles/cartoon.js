@@ -1,6 +1,6 @@
 // Cartoon: people who talk and react, in drawn places. The skit scene is a short acted story and only exists here.
 import {antonAdvance, clamp, last, lit, live, mouthOf, ramp, svg} from './kit.js';
-import {C, O, back, board, burst, cabin, call, codePhone, coin, cricket, defs, edges, key, letter, line, matchPhone, person, phone, phoneBack, places, propFor, props, skyBank, stadium, stall, at, words} from './cartoon-parts.js';
+import {C, O, back, bedroom, board, burst, cabin, call, codePhone, coin, cricket, defs, disguise, edges, key, letter, line, matchPhone, person, phone, phoneBack, places, propFor, props, puff, skyBank, stadium, stall, at, words} from './cartoon-parts.js';
 import {screenScene} from './screen.js';
 import {room} from './light.js';
 
@@ -77,6 +77,28 @@ const match = (s, f) => {
     ${edges}${now.show ? `<rect x="50" y="616" width="980" height="172" rx="26" fill="#fff" stroke="${O}" stroke-width="10"/>${strip(now, f, now === s.voice[0])}` : ''}`);
 };
 
+// Someone in a private window believes they are invisible. Only a hat, dark glasses and a phone are left, until parts of them show up again.
+const vanish = (s, f) => {
+  const seen = (part) => { const x = (s.seen ?? []).find((x) => x.part === part); return x ? x.at : NEVER; }, L = seen('legs'), B = seen('body'), H = seen('head');
+  const on = (from) => from === NEVER ? .09 : clamp(.09 + (f - from) / 5), jolt = [L, B, H].reduce((a, from) => a + (f >= from && from > 0 && f < from + 12 ? Math.sin((f - from) / 12 * Math.PI) * 30 : 0), 0);
+  const look = s.seniorAt ?? NEVER, rest = s.relaxAt ?? NEVER, mum = s.mummyAt ?? NEVER, who = s.person ?? 'neighbour', talk = says(s, f, who), senior = says(s, f, 'senior'), head = on(H), t = (from, len) => key(f, [[from, 0], [from + len, 1]]);
+  const calm = f < rest ? 0 : t(rest, 8) * (1 - t(mum, 5)), fear = f >= mum ? t(mum, 6) : f >= H && f < H + 40 && H > 0 ? t(H, 5) * (1 - t(H + 32, 8)) : 0, open = f < mum ? 0 : t(mum - 1, 7);
+  // He hears the senior and turns to the window, and later to the door.
+  const turn = f >= mum ? key(f, [[mum, 0], [mum + 7, -.95]]) : key(f, [[look, -.1], [look + 9, .85]]) * (1 - calm * .9), wiggle = H > f ? Math.sin(f / 9) * 7 : 0;
+  const down = f < rest ? 0 : clamp((f - rest) / 11), hand = down ? key(f, [[rest, [-96, 40]], [rest + 8, [-165, 190]], [mum, [-165, 190]], [mum + 7, [-112, -128]]]) : [-96, 40], other = f >= mum ? key(f, [[mum, [150, 230]], [mum + 7, [140, -128]]]) : f >= rest ? key(f, [[rest, [150, 250]], [rest + 8, [176, 150]]]) : f >= L && f < B ? key(f, [[L, [150, 250]], [L + 9, [60, 300]]]) : [150, 250];
+  // The phone is always turned away from us. He puts it on the chest, and Mummy picks it up.
+  const mine = down ? '' : phoneBack(hand[0] - 2, hand[1] - 46, -8), hx = f < mum ? 470 : key(f, [[mum, 470], [mum + 8, 560]]), px = 470 - 98 + (262 - 372) * down, py = 1124 + (1338 - 1124) * down - 130 * Math.sin(down * Math.PI), lying = down && f < mum + 6 ? phoneBack(px, py, -8 - 10 * down) : '';
+  const now = last(s.voice, f) ?? s.voice[0], lift = H === NEVER ? 0 : f < H ? 0 : back((f - H) / 10), peep = look === NEVER ? 0 : back((f - look) / 9);
+  return page(`${bedroom.behind(f, open)}${open ? at(190, 1150 + 60 * (1 - open), person(f, {who: 'mummy', x: 0, y: 0, s: .9, turn: .75, left: [-104, 232], bendL: 74, right: key(f, [[mum + 2, [130, 200]], [mum + 10, [130, 70]]]), bendR: 60, brow: .1, mood: 0, doubt: key(f, [[mum + 4, .3], [mum + 14, 1]]), tilt: key(f, [[mum + 4, 0], [mum + 16, 7]]), talk: says(s, f, 'mummy'), hold: f < mum + 6 ? '' : phoneBack(130, 22, 10)})) : ''}
+    ${bedroom.pane(f)}${peep > 0 ? `<clipPath id="window"><rect x="650" y="440" width="400" height="650"/></clipPath><g clip-path="url(#window)">${person(f, {who: 'senior', x: 850, y: 1050 + 420 * (1 - peep), s: .86, turn: -.75, left: [-150, senior ? -10 + Math.sin(f / 6) * 22 : 190], bendL: 50, right: [140, 220], talk: senior, brow: senior ? .5 : .15, mood: -.3})}</g>` : ''}${bedroom.frame()}
+    <ellipse cx="${hx}" cy="1772" rx="${170 - jolt}" ry="26" fill="#0a0416" opacity="${.4 * on(L)}"/>
+    ${person(f, {who: who === 'junior' ? 'student' : 'sleeper', x: hx, y: 1160 - jolt + (f < L ? Math.sin(f / 10) * 9 : 0), legs: true, left: hand, bendL: down ? -40 : -66, right: other, bendR: f >= mum ? 50 : -40, turn: turn + wiggle * .01, tilt: wiggle * .5 - calm * 5, talk, shock: fear, brow: fear + (calm ? .2 : .45), mood: fear * .6 - calm * .8, down: calm * .75, show: {legs: on(L), body: on(B), head}, wear: disguise(lift), hold: mine}).replace(/<ellipse cx="0" cy="610"[^>]*>/, '')}
+    ${bedroom.chest(s.clock ?? '2:00')}${lying}
+    ${puff(470, 1180, f, s.vanishAt ?? NEVER, 1.9, 26)}${puff(470, 1620, f, L)}${puff(470, 1310, f, B, 1.1)}${puff(470, 1000, f, H)}${edges}
+    ${s.badge && f >= H + 8 ? board(330, 1330, 280, 92, '#fff', words(s.badge, {x: 140, y: 46, w: 240, h: 76, max: 62, color: '#c9281e', stroke: 0}), pop(f, H + 8)) : ''}
+    ${s.sticker && f >= s.sticker.at ? board(330, 1322, 500, 104, C.yellow, words(s.sticker.text, {x: 250, y: 52, w: 450, h: 84, max: 60, color: O, stroke: 0}), pop(f, s.sticker.at)) : ''}${spoken(s, f, 428)}`);
+};
+
 // A customer pays, the shopkeeper's phone is off, and the money lands in a bank in the sky.
 const shopStall = (s, f) => {
   const paid = s.paidAt, off = s.phoneOffAt ?? NEVER, shock = s.shockAt ?? NEVER, up = s.bankAt ?? NEVER, land = up + 48;
@@ -99,7 +121,7 @@ const shopStall = (s, f) => {
   return page(`<g transform="translate(540 960) scale(${cam[2]}) translate(${-cam[0]} ${-cam[1]})">${places.street(f)}${f > up ? skyBank(f, s.bank ?? 'BANK', land) : ''}${f < up + 40 ? stall.behind() + keeper + (dead > .5 ? at(770 + V[0] + nod, 960 + V[1] - 108, phone(f, 0, 0, -8 + nod, 'dead')) : '') + stall.front(f, s.sign ?? 'CHAI') + customer : ''}${money}${burst(540, -930, f, land)}${plus}</g>${edges}${caption}`);
 };
 
-const skit = (s, f) => ({plane, call: phoneCall, match})[s.set]?.(s, f) ?? shopStall(s, f);
+const skit = (s, f) => ({plane, call: phoneCall, match, vanish})[s.set]?.(s, f) ?? shopStall(s, f);
 
 const hook = (s, f) => {
   const hit = s.alerts.length > 1 ? s.alerts.at(-1).at : NEVER, fear = key(f, [[hit, 0], [hit + 8, 1]]);

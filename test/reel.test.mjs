@@ -87,7 +87,19 @@ test('the match skit draws, and mistakes in it are named', () => {
   skit.scenes[0].faces[0].mood = 'angry';
   delete skit.scenes[0].phone;
   assert.match(checkScript(skit).join(), /missing phone.*show is run, six, out.*mood is joy/);
-  assert.match(checkScript({scenes: [{type: 'skit', set: 'call', style: 'cartoon', message: 'a', askAt: 0, voice: [{who: 'neighbour', say: 'a'}]}]}).join(), /only appears in the match/);
+  assert.match(checkScript({scenes: [{type: 'skit', set: 'call', style: 'cartoon', message: 'a', askAt: 0, voice: [{who: 'neighbour', say: 'a'}]}]}).join(), /only speaks in the match and vanish/);
+});
+test('the vanish skit draws, and mistakes in it are named', () => {
+  const skit = {style: 'cartoon', scenes: [{type: 'skit', set: 'vanish', clock: '2:00', vanishAt: 0, seniorAt: 4, seen: ['legs', 'body', 'head'].map((part, i) => ({at: 10 + i * 9, part})), badge: 'Name', relaxAt: 'v1', mummyAt: 'v2', sticker: {at: 20, text: 'Hello'}, voice: ['senior', 'neighbour', 'mummy'].map((who) => ({who, say: 'a', show: 'a'}))}]};
+  const draw = (s) => { assert.deepEqual(checkScript(s), []); const reel = applyTiming(s, s.scenes[0].voice.map(() => ({file: 'x.wav', sec: 1.4}))); for (let f = 0; f < totalFrames(reel); f++) assert.doesNotMatch(drawFrame(reel, f), /NaN|undefined|Infinity/, `frame ${f}`); };
+  draw(skit);
+  draw({style: 'cartoon', scenes: [{type: 'skit', set: 'vanish', seen: [], voice: [{who: 'neighbour', say: 'a'}]}]});
+  draw({style: 'cartoon', scenes: [{...structuredClone(skit.scenes[0]), person: 'junior', voice: ['senior', 'junior', 'mummy'].map((who) => ({who, say: 'a', show: 'a'}))}]});
+  skit.scenes[0].person = 'vendor';
+  assert.match(checkScript(skit).join(), /"person" is for the vanish skit/);
+  skit.scenes[0].seen[0].part = 'hat';
+  assert.match(checkScript(skit).join(), /part is legs, body, head/);
+  assert.match(checkScript({scenes: [{type: 'skit', set: 'match', style: 'cartoon', tv: [{at: 0, show: 'run'}], phone: [{at: 0, show: 'run'}], voice: [{who: 'mummy', say: 'a'}]}]}).join(), /mummy only speaks in the vanish/);
 });
 test('screens, the host and step tags draw in each style that has them, and mistakes are named', () => {
   const reel = JSON.parse(fs.readFileSync(new URL('../examples/incognito.json', import.meta.url), 'utf8'));
